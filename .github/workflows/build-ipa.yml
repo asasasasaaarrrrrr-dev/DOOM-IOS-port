@@ -1,0 +1,67 @@
+# Montex DOOM — сборка неподписанного .ipa на GitHub Actions.
+# Запуск: push в main или вручную (Actions → Build IPA → Run workflow).
+# Результат: артефакт MontexDOOM-ipa (MontexDOOM.ipa) на странице запуска.
+
+name: Build IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Xcode version
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Check WAD
+        run: |
+          test -f MontexDOOM/Resources/freedoom1.wad || { echo "freedoom1.wad not found"; exit 1; }
+          head -c 4 MontexDOOM/Resources/freedoom1.wad | grep -q IWAD || { echo "freedoom1.wad is not an IWAD"; exit 1; }
+          ls -lh MontexDOOM/Resources/freedoom1.wad
+
+      - name: Build (Release, iphoneos, no code signing)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project MontexDOOM.xcodeproj \
+            -target MontexDOOM \
+            -configuration Release \
+            -sdk iphoneos \
+            SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build.log
+
+      - name: Package IPA
+        run: |
+          APP=build/Release-iphoneos/MontexDOOM.app
+          test -d "$APP" || { echo "MontexDOOM.app not found"; exit 1; }
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry MontexDOOM.ipa Payload
+          ls -lh MontexDOOM.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: MontexDOOM-ipa
+          path: MontexDOOM.ipa
+          if-no-files-found: error
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
