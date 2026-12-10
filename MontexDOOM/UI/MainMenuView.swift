@@ -90,7 +90,6 @@ struct MainMenuView: View {
 
                 Text("FREEDOOM PHASE 1")
                     .font(.system(size: 15, weight: .heavy, design: .rounded))
-                    .kerning(4)
                     .foregroundStyle(.white.opacity(0.85))
 
                 wadCard
@@ -104,7 +103,6 @@ struct MainMenuView: View {
                         Text(model.state == .paused ? "CONTINUE" : "PLAY")
                     }
                     .font(.system(size: 24, weight: .black, design: .rounded))
-                    .kerning(3)
                     .frame(maxWidth: .infinity, minHeight: 58)
                     .background(
                         LinearGradient(
@@ -130,7 +128,6 @@ struct MainMenuView: View {
                 } label: {
                     Label("IMPORT WAD", systemImage: "square.and.arrow.down")
                         .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .kerning(2)
                         .frame(maxWidth: .infinity, minHeight: 42)
                         .background(Theme.panel)
                         .overlay(
@@ -195,13 +192,11 @@ struct LogoView: View {
         VStack(alignment: .leading, spacing: -6) {
             Text("MONTEX")
                 .font(.system(size: 16, weight: .heavy, design: .rounded))
-                .kerning(9)
                 .foregroundStyle(.white.opacity(0.7))
 
             Text("DOOM")
                 .font(.system(size: 50, weight: .black, design: .default))
                 .italic()
-                .kerning(2)
                 .foregroundStyle(
                     LinearGradient(
                         colors: [
@@ -228,7 +223,6 @@ struct LogPanel: View {
             HStack {
                 Text("ENGINE LOG")
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
-                    .kerning(3)
 
                 Spacer()
 
