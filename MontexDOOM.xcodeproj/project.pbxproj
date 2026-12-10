@@ -1,0 +1,349 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		02332240D5835073AABB6D69 = {isa = PBXBuildFile; fileRef = 39334735B4DFDE18A32C4E23; settings = {COMPILER_FLAGS = "-w"; }; };
+		037C7C35B4BE191CCE9C36C8 = {isa = PBXBuildFile; fileRef = 26EDBF47E288587513AD566F; };
+		053AFE189A2B7251BBF847B4 = {isa = PBXBuildFile; fileRef = 77175F2FCD0518BE47CE4E32; settings = {COMPILER_FLAGS = "-w"; }; };
+		05658999729A3254ED155D82 = {isa = PBXBuildFile; fileRef = 81B1B2EDBF9A78C96DB44451; settings = {COMPILER_FLAGS = "-w"; }; };
+		06B080044865BE901BE2A6E7 = {isa = PBXBuildFile; fileRef = ADD7DBA94872F230E4E46C7D; settings = {COMPILER_FLAGS = "-w"; }; };
+		11DFD5830E5249898A22379F = {isa = PBXBuildFile; fileRef = 157720F256CDD796E86C49B2; settings = {COMPILER_FLAGS = "-w"; }; };
+		14F3F256BE9AA48F2BCAB1C2 = {isa = PBXBuildFile; fileRef = 8193369BD8E1E61C6C4574ED; settings = {COMPILER_FLAGS = "-w"; }; };
+		156528EB90D9F95E632709E2 = {isa = PBXBuildFile; fileRef = 0B2F7884825B72C8797E1126; settings = {COMPILER_FLAGS = "-w"; }; };
+		16A9AD1AAF3E24BD0FE47750 = {isa = PBXBuildFile; fileRef = D64E8697F84DD05AEA708188; settings = {COMPILER_FLAGS = "-w"; }; };
+		1BD82B343F132CFD7E6E208A = {isa = PBXBuildFile; fileRef = 978254403D4CF1F05C73DB73; };
+		1CFC40B28D25D4AA22793493 = {isa = PBXBuildFile; fileRef = CFC5BA39A4D5575AEB571C7E; settings = {COMPILER_FLAGS = "-w"; }; };
+		23E6FFD09A02D14EA55A8C85 = {isa = PBXBuildFile; fileRef = 6A0D410B23CC9584B3E84576; settings = {COMPILER_FLAGS = "-w"; }; };
+		2EB5134FF1AACE84F7AD80D3 = {isa = PBXBuildFile; fileRef = 5DD2CAC848B9E7D8F28CF89A; settings = {COMPILER_FLAGS = "-w"; }; };
+		325CC45ADAEC7E2B84B5EBD0 = {isa = PBXBuildFile; fileRef = AE4DA719F89398AB61139DC9; settings = {COMPILER_FLAGS = "-w"; }; };
+		35BC4B14BDECCC50BEDCB829 = {isa = PBXBuildFile; fileRef = B856E7A5B01D1EB92945B89B; settings = {COMPILER_FLAGS = "-w"; }; };
+		36FEA829B6FA7A1FCD650471 = {isa = PBXBuildFile; fileRef = 1DA21CD5B3C183C44A64AAE7; settings = {COMPILER_FLAGS = "-w"; }; };
+		39946B4D884061BF7FDA77E2 = {isa = PBXBuildFile; fileRef = E5BB1944905ECD411110C03D; settings = {COMPILER_FLAGS = "-w"; }; };
+		39E6DEE278CFE4C34014E684 = {isa = PBXBuildFile; fileRef = 1A6237169FF23FFFE6A4677E; settings = {COMPILER_FLAGS = "-w"; }; };
+		3BC4F5E293F7C84BC2139DC9 = {isa = PBXBuildFile; fileRef = F5DE90EFB96971DCEB1E9E8E; settings = {COMPILER_FLAGS = "-w"; }; };
+		3F1F68B25559BF9149D13041 = {isa = PBXBuildFile; fileRef = ABD60DB37FBD6F538E70EB39; settings = {COMPILER_FLAGS = "-w"; }; };
+		42D38B9A8868837A4AC474E6 = {isa = PBXBuildFile; fileRef = 2CB605BF24FEDA3FA54F5B78; settings = {COMPILER_FLAGS = "-w"; }; };
+		4D1CE57CC278599A39E90784 = {isa = PBXBuildFile; fileRef = D760F1603672969DD1F1CB0E; settings = {COMPILER_FLAGS = "-w"; }; };
+		4D5B8F6F7FE87F038CB469C0 = {isa = PBXBuildFile; fileRef = AD0B8060AD75A6F25C1D5B46; settings = {COMPILER_FLAGS = "-w"; }; };
+		515D7BD24E7F4EB13611F6B0 = {isa = PBXBuildFile; fileRef = 993E5B7AF6A764651238CDF2; settings = {COMPILER_FLAGS = "-w"; }; };
+		535B2F414FF68541887D6669 = {isa = PBXBuildFile; fileRef = 9227DF2BD0558A8CB9D1156B; };
+		560A8616DEB36478B6C6BA06 = {isa = PBXBuildFile; fileRef = 5EE1597052C5F2D8BE2290FC; };
+		57CF1B5A11C9D349C2BA7BD4 = {isa = PBXBuildFile; fileRef = 5EC21654BAF71DFF555ED9B7; settings = {COMPILER_FLAGS = "-w"; }; };
+		5A698AEC9FABFEA24FAAFA78 = {isa = PBXBuildFile; fileRef = 306D8CBE811A2D7E26227598; settings = {COMPILER_FLAGS = "-w"; }; };
+		5C51FD753E9656E068DFEA29 = {isa = PBXBuildFile; fileRef = 9BD5454B057C081A1DFD1B7D; settings = {COMPILER_FLAGS = "-w"; }; };
+		5DB6A30B9758F8E292F4ED44 = {isa = PBXBuildFile; fileRef = 3AFB3C262017EF18D3C67E52; settings = {COMPILER_FLAGS = "-w"; }; };
+		5F8F7C15E654DFEAF62D8B2B = {isa = PBXBuildFile; fileRef = A56CE03F49C411B3B7F6A343; settings = {COMPILER_FLAGS = "-w"; }; };
+		5FC9E39B131032039C1E7B2B = {isa = PBXBuildFile; fileRef = 904396A7708DDFA850989E35; settings = {COMPILER_FLAGS = "-w"; }; };
+		62DD6520B87E01DCA22499C9 = {isa = PBXBuildFile; fileRef = EE463D9CEEF5D97EED16F072; settings = {COMPILER_FLAGS = "-w"; }; };
+		67FC989F882A8F8E2573617B = {isa = PBXBuildFile; fileRef = A7D5379272E921B2BE2666DB; settings = {COMPILER_FLAGS = "-w"; }; };
+		69AF965F2FFB28C8AA75A1FB = {isa = PBXBuildFile; fileRef = 3C455D32416F8628B75F5859; };
+		6C7FB729D8A3894E37B92393 = {isa = PBXBuildFile; fileRef = D911BC890CCCC841EA67FD5F; settings = {COMPILER_FLAGS = "-w"; }; };
+		6D07BA0FFEF9E463827157FF = {isa = PBXBuildFile; fileRef = 55145A5A47631C863610B526; settings = {COMPILER_FLAGS = "-w"; }; };
+		75EC5BA23062AA6555D445FA = {isa = PBXBuildFile; fileRef = 3EFF8F8F7B21B4B50449C89D; settings = {COMPILER_FLAGS = "-w"; }; };
+		79E4B6236B55EA12CE8821E4 = {isa = PBXBuildFile; fileRef = 542DCFF1191AB0E8C0A47162; settings = {COMPILER_FLAGS = "-w"; }; };
+		79FCE49B8CE42CA88F2E57A4 = {isa = PBXBuildFile; fileRef = 20370E982CC1CD3B431C74AA; settings = {COMPILER_FLAGS = "-w"; }; };
+		819C1372125DDF82B5A373F0 = {isa = PBXBuildFile; fileRef = 34E889AE749BBE45143ECBA6; settings = {COMPILER_FLAGS = "-w"; }; };
+		857E062D03AFC27C820C417F = {isa = PBXBuildFile; fileRef = C2E3F6400F1C6447CF7A4AB2; settings = {COMPILER_FLAGS = "-w"; }; };
+		866016E235C8EC1DED3A7CD0 = {isa = PBXBuildFile; fileRef = ADC52AF8CC0598B3356B54AD; };
+		86A82E62FB812010C5B7237F = {isa = PBXBuildFile; fileRef = DF864D1B2CFB0014BF14EF20; settings = {COMPILER_FLAGS = "-w"; }; };
+		87059DB288127413442D5881 = {isa = PBXBuildFile; fileRef = 852B0FF50BE310540142BC1D; settings = {COMPILER_FLAGS = "-w"; }; };
+		8748BFF13E75BDD7058C11B9 = {isa = PBXBuildFile; fileRef = 80B2D31C565BBCBC84D5805E; settings = {COMPILER_FLAGS = "-w"; }; };
+		894C0B4259A6AC62ADD69168 = {isa = PBXBuildFile; fileRef = FA78CA387CE8429947ACAE98; settings = {COMPILER_FLAGS = "-w"; }; };
+		8AE4254DF1873BCA7A597416 = {isa = PBXBuildFile; fileRef = 03FC8548DF16B22EC84B6912; settings = {COMPILER_FLAGS = "-w"; }; };
+		8F9F65B070B6666E716AA4AA = {isa = PBXBuildFile; fileRef = 2569D6BFDD479EF91312F6C2; settings = {COMPILER_FLAGS = "-w"; }; };
+		920913E09735439DFB8A2086 = {isa = PBXBuildFile; fileRef = 726B77263A4796B14855716B; settings = {COMPILER_FLAGS = "-w"; }; };
+		9284463BEDA7F61605623945 = {isa = PBXBuildFile; fileRef = 84E92E93451253FB0C3FD8A8; settings = {COMPILER_FLAGS = "-w"; }; };
+		947B2DCD6851C92DB070B774 = {isa = PBXBuildFile; fileRef = 10AEAF7DBE057FB90814BB61; };
+		97CC5DCCC8B268CAA2673C58 = {isa = PBXBuildFile; fileRef = 27CB699633C1F29B04A71EFC; settings = {COMPILER_FLAGS = "-w"; }; };
+		9B1BF6F9CDDC7CFA916107DB = {isa = PBXBuildFile; fileRef = FDD043101091F3EA92B21420; settings = {COMPILER_FLAGS = "-w"; }; };
+		9FCAE5DD7991C7DF195432FE = {isa = PBXBuildFile; fileRef = 3F8E1D86E928F438202FDA91; settings = {COMPILER_FLAGS = "-w"; }; };
+		A13D72446CB71A40615CE1C2 = {isa = PBXBuildFile; fileRef = 920DA1074D447C4F86C9C89F; settings = {COMPILER_FLAGS = "-w"; }; };
+		A34470555A3EB7ED99102035 = {isa = PBXBuildFile; fileRef = 899AC7BBAA391EF098A1809C; settings = {COMPILER_FLAGS = "-w"; }; };
+		A4CC9FED1054BCF28C71A1D3 = {isa = PBXBuildFile; fileRef = 7A33D2002D7701A8110B34CD; settings = {COMPILER_FLAGS = "-w"; }; };
+		A536BBA0A88574A6E14ED2A8 = {isa = PBXBuildFile; fileRef = D254F624FE199CF4D11E1664; settings = {COMPILER_FLAGS = "-w"; }; };
+		AF4774E7CE07DF95AB03866F = {isa = PBXBuildFile; fileRef = 37B2EABEC34181B5B9822A6D; settings = {COMPILER_FLAGS = "-w"; }; };
+		B1B0B0BCEA4A842FF3B1F226 = {isa = PBXBuildFile; fileRef = 3E9BEF1CD2C099AD65171606; settings = {COMPILER_FLAGS = "-w"; }; };
+		B3304497C9E57D018AF34B35 = {isa = PBXBuildFile; fileRef = BD742D55378B702C0B3CD046; settings = {COMPILER_FLAGS = "-w"; }; };
+		B3D14594525C853FD53C2EBA = {isa = PBXBuildFile; fileRef = 734AD11913852D2922EABDDB; settings = {COMPILER_FLAGS = "-w"; }; };
+		B8784838D52538642EA7F7C8 = {isa = PBXBuildFile; fileRef = E149FA2886DDEB66D791C25C; settings = {COMPILER_FLAGS = "-w"; }; };
+		BA655284ED21858C7F56CB67 = {isa = PBXBuildFile; fileRef = 66E4DD2C29CC04F5D5405449; settings = {COMPILER_FLAGS = "-w"; }; };
+		BAA644BE290994CFE4197518 = {isa = PBXBuildFile; fileRef = 91A3BB48598A6EC8038ABA00; settings = {COMPILER_FLAGS = "-w"; }; };
+		BAE19B4391FE54DA24BF2B73 = {isa = PBXBuildFile; fileRef = 531A0F90ACBEC3F7FE6DD8F2; settings = {COMPILER_FLAGS = "-w"; }; };
+		BD8F2924FAE94ADD4FDD50EE = {isa = PBXBuildFile; fileRef = 70F3BBFD67AF870B3E68745A; settings = {COMPILER_FLAGS = "-w"; }; };
+		C1DC6842C10F0D1C7A00F0E2 = {isa = PBXBuildFile; fileRef = 9CBBB59ECA08838FC4333B58; settings = {COMPILER_FLAGS = "-w"; }; };
+		C59F119AE6BB1F79B606B414 = {isa = PBXBuildFile; fileRef = 533DA84908F42C1EC7F9671C; };
+		C6D5719D3C6601DCC581EEE4 = {isa = PBXBuildFile; fileRef = ADE167D61BD7C236F01CEBF1; settings = {COMPILER_FLAGS = "-w"; }; };
+		D007753E767A135D946E1038 = {isa = PBXBuildFile; fileRef = 7AA77EAFEDD86E355833B40D; settings = {COMPILER_FLAGS = "-w"; }; };
+		D4247EA779C21A8514B59E6F = {isa = PBXBuildFile; fileRef = 37A7801E2D02C79CF0446109; };
+		D6FDB6DBF13B35A667A31878 = {isa = PBXBuildFile; fileRef = B7EC8E10BD44BFAAE9E5F9CD; };
+		D72DDB7370AF3B0D0D4C3DEA = {isa = PBXBuildFile; fileRef = 7C029DA79ECF3A1EA0BC21CF; settings = {COMPILER_FLAGS = "-w"; }; };
+		D96650F6A2DEA7508DCD8E51 = {isa = PBXBuildFile; fileRef = A89013A6FB5F63C96924CD7D; settings = {COMPILER_FLAGS = "-w"; }; };
+		DF582E01B4DBCD5992D02549 = {isa = PBXBuildFile; fileRef = D2901F581549826A29C2C8D8; settings = {COMPILER_FLAGS = "-w"; }; };
+		E25AAB4658788F8E6B7541B3 = {isa = PBXBuildFile; fileRef = 5614F4C2C4B87946EB2908CE; };
+		E52C94704C327780058F4E6B = {isa = PBXBuildFile; fileRef = 64D92575AB816EAD9D869ED2; settings = {COMPILER_FLAGS = "-w"; }; };
+		E607A48A417A95FDBD67D9E1 = {isa = PBXBuildFile; fileRef = 90945520E07FEF7465EC9D11; settings = {COMPILER_FLAGS = "-w"; }; };
+		E72B7ABBC2A9F57F7F8C3932 = {isa = PBXBuildFile; fileRef = D478C557DD32D82E8F51C138; };
+		EFD206E70D56CCC060FE164B = {isa = PBXBuildFile; fileRef = 2EB883A91FCBF8C3141CEDF7; settings = {COMPILER_FLAGS = "-w"; }; };
+		F3DA1526CEDCDCF764C74019 = {isa = PBXBuildFile; fileRef = 1629B48CE68407C45B2048F3; settings = {COMPILER_FLAGS = "-w"; }; };
+		F590A90F64FF91B05E5D59F5 = {isa = PBXBuildFile; fileRef = FD2F848EF22643CCBB590E1F; settings = {COMPILER_FLAGS = "-w"; }; };
+		F60A75BE9C8D403762152141 = {isa = PBXBuildFile; fileRef = 81F9285250212AFE68A11721; settings = {COMPILER_FLAGS = "-w"; }; };
+		F8AFD8C16899C02D0210D5CD = {isa = PBXBuildFile; fileRef = D77A6EB97B9E92CB71D2EF02; settings = {COMPILER_FLAGS = "-w"; }; };
+		F9810E927E41E25AEFD79B72 = {isa = PBXBuildFile; fileRef = 9A9FFFC2344A4E0FFBE6F7F7; settings = {COMPILER_FLAGS = "-w"; }; };
+		F9E9D81CBEC88ABEF26BCAA8 = {isa = PBXBuildFile; fileRef = 9F81FC3E95420F6E704E5A84; settings = {COMPILER_FLAGS = "-w"; }; };
+		FC79E31DF4E0114059CD6176 = {isa = PBXBuildFile; fileRef = 9CD5FFD5D7C2331F49864332; settings = {COMPILER_FLAGS = "-w"; }; };
+		FC980D3B2FF2A1C929A1A4A5 = {isa = PBXBuildFile; fileRef = FDB6636C2906FD38467A925C; settings = {COMPILER_FLAGS = "-w"; }; };
+		FD33CAFF82FB020E800EC622 = {isa = PBXBuildFile; fileRef = 9712CFC7D43729E4AB06507F; settings = {COMPILER_FLAGS = "-w"; }; };
+		FF3E7428A6B4E7F1B5E442C7 = {isa = PBXBuildFile; fileRef = CDD90ED13B51BF4E428BC284; settings = {COMPILER_FLAGS = "-w"; }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		03FC8548DF16B22EC84B6912 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_map.c"; sourceTree = "<group>"; };
+		04485399BDC37C08F7D47A94 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "doomstat.h"; sourceTree = "<group>"; };
+		047427DD2B41C746FAEE8454 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "deh_main.h"; sourceTree = "<group>"; };
+		077B22F0956FE7B0D08A9630 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "i_timer.h"; sourceTree = "<group>"; };
+		07F851BFBB84AA83B7DDFC9C = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "MontexDOOM-Bridging-Header.h"; sourceTree = "<group>"; };
+		09412783FBDFEAEDBABF321B = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "d_event.h"; sourceTree = "<group>"; };
+		0A496C25BBAFE04F57CB398F = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "MXEngineBridge.h"; sourceTree = "<group>"; };
+		0B2F7884825B72C8797E1126 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "w_wad.c"; sourceTree = "<group>"; };
+		0B6ADF6998815A8203B492FD = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "deh_str.h"; sourceTree = "<group>"; };
+		0E52F01CE2B8C1DA13E11081 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "hu_lib.h"; sourceTree = "<group>"; };
+		10AEAF7DBE057FB90814BB61 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MontexDOOMApp.swift"; sourceTree = "<group>"; };
+		10E6C154C7EB20099C5FC1CC = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "m_random.h"; sourceTree = "<group>"; };
+		11406AD40650AA5055BCCCFF = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "f_finale.h"; sourceTree = "<group>"; };
+		1301A33E018595A0D5CA6F43 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "doom.h"; sourceTree = "<group>"; };
+		157720F256CDD796E86C49B2 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "i_input.c"; sourceTree = "<group>"; };
+		1629B48CE68407C45B2048F3 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "wi_stuff.c"; sourceTree = "<group>"; };
+		1A6237169FF23FFFE6A4677E = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_plats.c"; sourceTree = "<group>"; };
+		1ABF43F7F739302464B43FB4 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "m_controls.h"; sourceTree = "<group>"; };
+		1B77AAFA4BFD06A5B2067344 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "g_game.h"; sourceTree = "<group>"; };
+		1DA21CD5B3C183C44A64AAE7 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "i_system.c"; sourceTree = "<group>"; };
+		1E1854C40CB32B26CB0CBDD4 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "mus2mid.h"; sourceTree = "<group>"; };
+		20370E982CC1CD3B431C74AA = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "am_map.c"; sourceTree = "<group>"; };
+		204770C5E6968D1E8281D661 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "r_things.h"; sourceTree = "<group>"; };
+		2279097A8F9B32E989D04CD2 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "p_inter.h"; sourceTree = "<group>"; };
+		2569D6BFDD479EF91312F6C2 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "z_zone.c"; sourceTree = "<group>"; };
+		26EDBF47E288587513AD566F = {isa = PBXFileReference; lastKnownFileType = image.png; path = "cover.png"; sourceTree = "<group>"; };
+		27CB699633C1F29B04A71EFC = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "i_endoom.c"; sourceTree = "<group>"; };
+		28B07C0F556C752E5801B77D = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "d_englsh.h"; sourceTree = "<group>"; };
+		2C6C8F4448C932AA60CBAC50 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "doomgeneric.h"; sourceTree = "<group>"; };
+		2CB605BF24FEDA3FA54F5B78 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "doomdef.c"; sourceTree = "<group>"; };
+		2EA8BD4F56E1159496A07632 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "i_sound.h"; sourceTree = "<group>"; };
+		2EB883A91FCBF8C3141CEDF7 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "i_cdmus.c"; sourceTree = "<group>"; };
+		306D8CBE811A2D7E26227598 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_doors.c"; sourceTree = "<group>"; };
+		34E889AE749BBE45143ECBA6 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_ceilng.c"; sourceTree = "<group>"; };
+		37A7801E2D02C79CF0446109 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActionButton.swift"; sourceTree = "<group>"; };
+		37B2EABEC34181B5B9822A6D = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "doomgeneric.c"; sourceTree = "<group>"; };
+		38700084210A880CC20D29FE = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "i_video.h"; sourceTree = "<group>"; };
+		39334735B4DFDE18A32C4E23 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_telept.c"; sourceTree = "<group>"; };
+		3A9334EFA67F2F010E1CFA9B = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "i_endoom.h"; sourceTree = "<group>"; };
+		3AFB3C262017EF18D3C67E52 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "d_items.c"; sourceTree = "<group>"; };
+		3C455D32416F8628B75F5859 = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = "MXEngineBridge.mm"; sourceTree = "<group>"; };
+		3E9BEF1CD2C099AD65171606 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "dummy.c"; sourceTree = "<group>"; };
+		3ED64095481F6FE49923E191 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "doomdata.h"; sourceTree = "<group>"; };
+		3EFF8F8F7B21B4B50449C89D = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "m_controls.c"; sourceTree = "<group>"; };
+		3F43D738FEE26D8962968461 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "z_zone.h"; sourceTree = "<group>"; };
+		3F8E1D86E928F438202FDA91 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "d_mode.c"; sourceTree = "<group>"; };
+		4248963A242FAA4B960E93DE = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "m_misc.h"; sourceTree = "<group>"; };
+		43C17C64C0281BDFC7ADD757 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "net_dedicated.h"; sourceTree = "<group>"; };
+		47AC4E411562FE990124A6FE = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "i_joystick.h"; sourceTree = "<group>"; };
+		4A98543DF2EC4D4647F392D7 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "memio.h"; sourceTree = "<group>"; };
+		4D2163074F9DB8B83EE9DB21 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "st_lib.h"; sourceTree = "<group>"; };
+		4D2DEB4E3D74C4F01AF33763 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "w_main.h"; sourceTree = "<group>"; };
+		4ED66DF35C20A562E68D4A52 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "m_bbox.h"; sourceTree = "<group>"; };
+		5111CE0366216607ED32FA62 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "info.h"; sourceTree = "<group>"; };
+		51F3AE0C97A5A00B7850E519 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "v_video.h"; sourceTree = "<group>"; };
+		5296F9AE61EDD14FF8FD705C = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "d_player.h"; sourceTree = "<group>"; };
+		531A0F90ACBEC3F7FE6DD8F2 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_enemy.c"; sourceTree = "<group>"; };
+		533DA84908F42C1EC7F9671C = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EngineModel.swift"; sourceTree = "<group>"; };
+		542DCFF1191AB0E8C0A47162 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_user.c"; sourceTree = "<group>"; };
+		55145A5A47631C863610B526 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "sha1.c"; sourceTree = "<group>"; };
+		558B1E1E78D52BE65F10FAA5 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "r_data.h"; sourceTree = "<group>"; };
+		558E1B74281A6F4A052F963B = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "tables.h"; sourceTree = "<group>"; };
+		5614F4C2C4B87946EB2908CE = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameView.swift"; sourceTree = "<group>"; };
+		5D46DF615AF9307B9710D9E4 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "st_stuff.h"; sourceTree = "<group>"; };
+		5DD2CAC848B9E7D8F28CF89A = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "f_finale.c"; sourceTree = "<group>"; };
+		5EC21654BAF71DFF555ED9B7 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "d_event.c"; sourceTree = "<group>"; };
+		5EE1597052C5F2D8BE2290FC = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "dg_platform.c"; sourceTree = "<group>"; };
+		602F29782E7923CC93FC16B1 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "i_scale.h"; sourceTree = "<group>"; };
+		6298191BFE9E108305659E45 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "am_map.h"; sourceTree = "<group>"; };
+		639362F2EDC8D5431B2953C9 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "d_iwad.h"; sourceTree = "<group>"; };
+		641942F03107A003852C0000 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "d_ticcmd.h"; sourceTree = "<group>"; };
+		64D92575AB816EAD9D869ED2 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_mobj.c"; sourceTree = "<group>"; };
+		6596B42CC725A04163F319A0 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "w_wad.h"; sourceTree = "<group>"; };
+		65C4E8B2FEDF3B4B4EF9299E = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "doomtype.h"; sourceTree = "<group>"; };
+		66E4DD2C29CC04F5D5405449 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_spec.c"; sourceTree = "<group>"; };
+		695E144CED08C1ED04EBCE80 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "w_merge.h"; sourceTree = "<group>"; };
+		6A0D410B23CC9584B3E84576 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "sounds.c"; sourceTree = "<group>"; };
+		6A9789D0CD239AA6BAFDEC9B = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "net_sdl.h"; sourceTree = "<group>"; };
+		6AC1CE498B0DA681412494CD = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "p_setup.h"; sourceTree = "<group>"; };
+		6B96E45021CA206EE122A956 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "r_draw.h"; sourceTree = "<group>"; };
+		70F3BBFD67AF870B3E68745A = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "m_config.c"; sourceTree = "<group>"; };
+		726B77263A4796B14855716B = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "memio.c"; sourceTree = "<group>"; };
+		734AD11913852D2922EABDDB = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_sight.c"; sourceTree = "<group>"; };
+		73DB5E7D448C4056209C864B = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "r_segs.h"; sourceTree = "<group>"; };
+		76EE3116791626A364280BCB = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "net_server.h"; sourceTree = "<group>"; };
+		77175F2FCD0518BE47CE4E32 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "d_loop.c"; sourceTree = "<group>"; };
+		7A33D2002D7701A8110B34CD = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "v_video.c"; sourceTree = "<group>"; };
+		7AA77EAFEDD86E355833B40D = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "w_main.c"; sourceTree = "<group>"; };
+		7C029DA79ECF3A1EA0BC21CF = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "m_cheat.c"; sourceTree = "<group>"; };
+		7F48E69D638290B8C93DAE76 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "s_sound.h"; sourceTree = "<group>"; };
+		80B2D31C565BBCBC84D5805E = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "d_main.c"; sourceTree = "<group>"; };
+		8193369BD8E1E61C6C4574ED = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "i_video.c"; sourceTree = "<group>"; };
+		81B1B2EDBF9A78C96DB44451 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_switch.c"; sourceTree = "<group>"; };
+		81F9285250212AFE68A11721 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "hu_stuff.c"; sourceTree = "<group>"; };
+		84E92E93451253FB0C3FD8A8 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_tick.c"; sourceTree = "<group>"; };
+		852B0FF50BE310540142BC1D = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "r_draw.c"; sourceTree = "<group>"; };
+		87607E75F0C5CB4BF9AAC212 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "r_local.h"; sourceTree = "<group>"; };
+		87BF72AD50A98DC73A3A45CC = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "p_saveg.h"; sourceTree = "<group>"; };
+		88CAED382F673A063F1ED127 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "r_defs.h"; sourceTree = "<group>"; };
+		899AC7BBAA391EF098A1809C = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "hu_lib.c"; sourceTree = "<group>"; };
+		89FCFA930FCDC8BCB38C1931 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "wi_stuff.h"; sourceTree = "<group>"; };
+		8BA6A50F98D7EABD87C1F334 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "config.h"; sourceTree = "<group>"; };
+		8E2BB359BFD1B21D7BB290A9 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "m_fixed.h"; sourceTree = "<group>"; };
+		8FB400FE36D78BBA475A7AE5 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "dstrings.h"; sourceTree = "<group>"; };
+		904396A7708DDFA850989E35 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "statdump.c"; sourceTree = "<group>"; };
+		90945520E07FEF7465EC9D11 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "g_game.c"; sourceTree = "<group>"; };
+		91A3BB48598A6EC8038ABA00 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "dstrings.c"; sourceTree = "<group>"; };
+		92098791C8832D0E27B9826E = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "r_plane.h"; sourceTree = "<group>"; };
+		920DA1074D447C4F86C9C89F = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "info.c"; sourceTree = "<group>"; };
+		9227DF2BD0558A8CB9D1156B = {isa = PBXFileReference; lastKnownFileType = file; path = "freedoom1.wad"; sourceTree = "<group>"; };
+		949B92D9093B3A0642628382 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "net_client.h"; sourceTree = "<group>"; };
+		94B294F425C376565452521C = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "w_file.h"; sourceTree = "<group>"; };
+		954B41B5010B638CD75CB64B = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "d_mode.h"; sourceTree = "<group>"; };
+		961BDCD3BFE785876EDDF7DB = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "i_swap.h"; sourceTree = "<group>"; };
+		9712CFC7D43729E4AB06507F = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "w_file.c"; sourceTree = "<group>"; };
+		978254403D4CF1F05C73DB73 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MainMenuView.swift"; sourceTree = "<group>"; };
+		993E5B7AF6A764651238CDF2 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "r_segs.c"; sourceTree = "<group>"; };
+		9A9FFFC2344A4E0FFBE6F7F7 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "doomstat.c"; sourceTree = "<group>"; };
+		9BD5454B057C081A1DFD1B7D = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_maputl.c"; sourceTree = "<group>"; };
+		9CBBB59ECA08838FC4333B58 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_floor.c"; sourceTree = "<group>"; };
+		9CD5FFD5D7C2331F49864332 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "r_data.c"; sourceTree = "<group>"; };
+		9F81FC3E95420F6E704E5A84 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "m_argv.c"; sourceTree = "<group>"; };
+		9FF5A9FDDBAFBE7C2736F87E = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "p_pspr.h"; sourceTree = "<group>"; };
+		A3E76146ECD5BA65D0C155E5 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "net_packet.h"; sourceTree = "<group>"; };
+		A56CE03F49C411B3B7F6A343 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "tables.c"; sourceTree = "<group>"; };
+		A63317961F376A255B853B16 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "net_loop.h"; sourceTree = "<group>"; };
+		A7D5379272E921B2BE2666DB = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "r_things.c"; sourceTree = "<group>"; };
+		A89013A6FB5F63C96924CD7D = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "st_lib.c"; sourceTree = "<group>"; };
+		ABD60DB37FBD6F538E70EB39 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "i_joystick.c"; sourceTree = "<group>"; };
+		AD0B8060AD75A6F25C1D5B46 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "d_net.c"; sourceTree = "<group>"; };
+		ADC52AF8CC0598B3356B54AD = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VirtualStick.swift"; sourceTree = "<group>"; };
+		ADD7DBA94872F230E4E46C7D = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "m_fixed.c"; sourceTree = "<group>"; };
+		ADE167D61BD7C236F01CEBF1 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "m_bbox.c"; sourceTree = "<group>"; };
+		AE4DA719F89398AB61139DC9 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "r_bsp.c"; sourceTree = "<group>"; };
+		B57012E9C4DC6761BB0B9140 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "m_menu.h"; sourceTree = "<group>"; };
+		B73822AFA0E56CB811561630 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "d_textur.h"; sourceTree = "<group>"; };
+		B7EC8E10BD44BFAAE9E5F9CD = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "dg_sound.c"; sourceTree = "<group>"; };
+		B856E7A5B01D1EB92945B89B = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "r_plane.c"; sourceTree = "<group>"; };
+		B99D9B0F2AE59785EFBEC9E5 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "d_think.h"; sourceTree = "<group>"; };
+		BD742D55378B702C0B3CD046 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "w_checksum.c"; sourceTree = "<group>"; };
+		C2E3F6400F1C6447CF7A4AB2 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "s_sound.c"; sourceTree = "<group>"; };
+		C44356A5FA8488BF1C46716F = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "deh_misc.h"; sourceTree = "<group>"; };
+		C71E27F170B8AC3CEE58BE82 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "m_cheat.h"; sourceTree = "<group>"; };
+		C79AFD74E056EC5CB2934DFE = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "w_checksum.h"; sourceTree = "<group>"; };
+		C981E227C646C4B2FA639FDC = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "i_system.h"; sourceTree = "<group>"; };
+		CAC402A2A3060D1607E8103C = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "sounds.h"; sourceTree = "<group>"; };
+		CB0E52946976E99A3D3FA3C2 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "gusconf.h"; sourceTree = "<group>"; };
+		CB966CE3A0D46D935D6D64DF = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "p_spec.h"; sourceTree = "<group>"; };
+		CD09D94B079F97383564D506 = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		CDD90ED13B51BF4E428BC284 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "i_timer.c"; sourceTree = "<group>"; };
+		CFA9E53E9C3C08000FF21552 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "r_sky.h"; sourceTree = "<group>"; };
+		CFC5BA39A4D5575AEB571C7E = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "r_main.c"; sourceTree = "<group>"; };
+		CFFC3AD6988BFA1D1D6D74EC = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "f_wipe.h"; sourceTree = "<group>"; };
+		D254F624FE199CF4D11E1664 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "m_random.c"; sourceTree = "<group>"; };
+		D2901F581549826A29C2C8D8 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "st_stuff.c"; sourceTree = "<group>"; };
+		D2C02DF5B93434CFE9F2634D = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "doomfeatures.h"; sourceTree = "<group>"; };
+		D478C557DD32D82E8F51C138 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WADValidator.swift"; sourceTree = "<group>"; };
+		D64E8697F84DD05AEA708188 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_lights.c"; sourceTree = "<group>"; };
+		D6ECA7386EB49456A752695B = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "doomdef.h"; sourceTree = "<group>"; };
+		D760F1603672969DD1F1CB0E = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_saveg.c"; sourceTree = "<group>"; };
+		D77A6EB97B9E92CB71D2EF02 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "i_scale.c"; sourceTree = "<group>"; };
+		D85DA7E5DB59394C218F8BF8 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "net_gui.h"; sourceTree = "<group>"; };
+		D911BC890CCCC841EA67FD5F = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "i_sound.c"; sourceTree = "<group>"; };
+		D9816E54ADEDA274564D67FB = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "d_main.h"; sourceTree = "<group>"; };
+		DA28E122F63A6D36CD73ACAF = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "m_argv.h"; sourceTree = "<group>"; };
+		DF0271DD4CC8C5B35A32FC2F = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "sha1.h"; sourceTree = "<group>"; };
+		DF864D1B2CFB0014BF14EF20 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_pspr.c"; sourceTree = "<group>"; };
+		E149FA2886DDEB66D791C25C = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "w_file_stdc.c"; sourceTree = "<group>"; };
+		E58B83DDBB1AB00A8120B859 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "r_main.h"; sourceTree = "<group>"; };
+		E5BB1944905ECD411110C03D = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "f_wipe.c"; sourceTree = "<group>"; };
+		E62C5E208336345C6E665361 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "net_defs.h"; sourceTree = "<group>"; };
+		E78EA45FF5B4AAE89F3431B3 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "net_query.h"; sourceTree = "<group>"; };
+		E9F1052D0D02B60B203125D2 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "v_patch.h"; sourceTree = "<group>"; };
+		ECDAB792D58AC4B7A3855A4E = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "net_io.h"; sourceTree = "<group>"; };
+		EE463D9CEEF5D97EED16F072 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "d_iwad.c"; sourceTree = "<group>"; };
+		F13ED30B4DB40F9723AA9CE6 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "p_mobj.h"; sourceTree = "<group>"; };
+		F163D34A7393636CA7B967FA = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "hu_stuff.h"; sourceTree = "<group>"; };
+		F3CBC2BBA620DE33F8A5CB6C = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "statdump.h"; sourceTree = "<group>"; };
+		F4197EDC3F86CB68013C5D92 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "doomkeys.h"; sourceTree = "<group>"; };
+		F553DD135F322450582A074B = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "m_config.h"; sourceTree = "<group>"; };
+		F5BF48AA40CAD7891EB709FC = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MontexDOOM.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F5DE90EFB96971DCEB1E9E8E = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "m_menu.c"; sourceTree = "<group>"; };
+		F646A2CB469183E7FBB7D0C3 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "d_items.h"; sourceTree = "<group>"; };
+		F68527AAA8D5CA3925AD5C3C = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
+		F6DACDA673DB0BA7800E585B = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "d_loop.h"; sourceTree = "<group>"; };
+		F817AFF656A1B47ECFDB441D = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "montex_engine.h"; sourceTree = "<group>"; };
+		F826F6EB986A0A172AF246A4 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "p_tick.h"; sourceTree = "<group>"; };
+		F9F3653335D2E281EBA7187E = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "i_cdmus.h"; sourceTree = "<group>"; };
+		FA75710BB9CF127038F7A952 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "p_local.h"; sourceTree = "<group>"; };
+		FA78CA387CE8429947ACAE98 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "r_sky.c"; sourceTree = "<group>"; };
+		FD2F848EF22643CCBB590E1F = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_inter.c"; sourceTree = "<group>"; };
+		FDB6636C2906FD38467A925C = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "p_setup.c"; sourceTree = "<group>"; };
+		FDD043101091F3EA92B21420 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "m_misc.c"; sourceTree = "<group>"; };
+		FE0E6F63FF62C104C0C82855 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "r_state.h"; sourceTree = "<group>"; };
+		FE81D55DF87402922EACBCDC = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "r_bsp.h"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AD4F9179DEDCBEF41159C858 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = ( ); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0A29689A9FF1AA44363367C5 = {isa = PBXGroup; children = (26EDBF47E288587513AD566F, 9227DF2BD0558A8CB9D1156B, ); path = "Resources"; sourceTree = "<group>"; };
+		124B5FD18EA60F67F4375D85 = {isa = PBXGroup; children = (D8DFE49FFF554199D2233360, ); path = "EngineSource"; sourceTree = "<group>"; };
+		2B731CEFC6751AAE0EC69B98 = {isa = PBXGroup; children = (53BCA6B6C617D594CBC60D1B, 124B5FD18EA60F67F4375D85, CD09D94B079F97383564D506, 8241ED42B56CC1DA7F726566, ); sourceTree = "<group>"; };
+		51CB91C5B7DA30A442A38CF8 = {isa = PBXGroup; children = (533DA84908F42C1EC7F9671C, D478C557DD32D82E8F51C138, 5EE1597052C5F2D8BE2290FC, B7EC8E10BD44BFAAE9E5F9CD, F817AFF656A1B47ECFDB441D, ); path = "Engine"; sourceTree = "<group>"; };
+		53BCA6B6C617D594CBC60D1B = {isa = PBXGroup; children = (FE09FE1F7D6E914061450D10, DCDE125CFE3FC8411D3E08F8, 86BEDFBB84197DC3E7EA3340, 51CB91C5B7DA30A442A38CF8, F68527AAA8D5CA3925AD5C3C, 0A29689A9FF1AA44363367C5, BBAE14BBBA40FD1329DD3BAB, ); path = "MontexDOOM"; sourceTree = "<group>"; };
+		8241ED42B56CC1DA7F726566 = {isa = PBXGroup; children = (F5BF48AA40CAD7891EB709FC, ); name = "Products"; sourceTree = "<group>"; };
+		86BEDFBB84197DC3E7EA3340 = {isa = PBXGroup; children = (37A7801E2D02C79CF0446109, ADC52AF8CC0598B3356B54AD, ); path = "Controls"; sourceTree = "<group>"; };
+		BBAE14BBBA40FD1329DD3BAB = {isa = PBXGroup; children = (5614F4C2C4B87946EB2908CE, 978254403D4CF1F05C73DB73, ); path = "UI"; sourceTree = "<group>"; };
+		D8DFE49FFF554199D2233360 = {isa = PBXGroup; children = (20370E982CC1CD3B431C74AA, 6298191BFE9E108305659E45, 8BA6A50F98D7EABD87C1F334, 28B07C0F556C752E5801B77D, 5EC21654BAF71DFF555ED9B7, 09412783FBDFEAEDBABF321B, 3AFB3C262017EF18D3C67E52, F646A2CB469183E7FBB7D0C3, EE463D9CEEF5D97EED16F072, 639362F2EDC8D5431B2953C9, 77175F2FCD0518BE47CE4E32, F6DACDA673DB0BA7800E585B, 80B2D31C565BBCBC84D5805E, D9816E54ADEDA274564D67FB, 3F8E1D86E928F438202FDA91, 954B41B5010B638CD75CB64B, AD0B8060AD75A6F25C1D5B46, 5296F9AE61EDD14FF8FD705C, B73822AFA0E56CB811561630, B99D9B0F2AE59785EFBEC9E5, 641942F03107A003852C0000, 047427DD2B41C746FAEE8454, C44356A5FA8488BF1C46716F, 0B6ADF6998815A8203B492FD, 1301A33E018595A0D5CA6F43, 3ED64095481F6FE49923E191, 2CB605BF24FEDA3FA54F5B78, D6ECA7386EB49456A752695B, D2C02DF5B93434CFE9F2634D, 37B2EABEC34181B5B9822A6D, 2C6C8F4448C932AA60CBAC50, F4197EDC3F86CB68013C5D92, 9A9FFFC2344A4E0FFBE6F7F7, 04485399BDC37C08F7D47A94, 65C4E8B2FEDF3B4B4EF9299E, 91A3BB48598A6EC8038ABA00, 8FB400FE36D78BBA475A7AE5, 3E9BEF1CD2C099AD65171606, 5DD2CAC848B9E7D8F28CF89A, 11406AD40650AA5055BCCCFF, E5BB1944905ECD411110C03D, CFFC3AD6988BFA1D1D6D74EC, 90945520E07FEF7465EC9D11, 1B77AAFA4BFD06A5B2067344, CB0E52946976E99A3D3FA3C2, 899AC7BBAA391EF098A1809C, 0E52F01CE2B8C1DA13E11081, 81F9285250212AFE68A11721, F163D34A7393636CA7B967FA, 2EB883A91FCBF8C3141CEDF7, F9F3653335D2E281EBA7187E, 27CB699633C1F29B04A71EFC, 3A9334EFA67F2F010E1CFA9B, 157720F256CDD796E86C49B2, ABD60DB37FBD6F538E70EB39, 47AC4E411562FE990124A6FE, D77A6EB97B9E92CB71D2EF02, 602F29782E7923CC93FC16B1, D911BC890CCCC841EA67FD5F, 2EA8BD4F56E1159496A07632, 961BDCD3BFE785876EDDF7DB, 1DA21CD5B3C183C44A64AAE7, C981E227C646C4B2FA639FDC, CDD90ED13B51BF4E428BC284, 077B22F0956FE7B0D08A9630, 8193369BD8E1E61C6C4574ED, 38700084210A880CC20D29FE, 920DA1074D447C4F86C9C89F, 5111CE0366216607ED32FA62, 9F81FC3E95420F6E704E5A84, DA28E122F63A6D36CD73ACAF, ADE167D61BD7C236F01CEBF1, 4ED66DF35C20A562E68D4A52, 7C029DA79ECF3A1EA0BC21CF, C71E27F170B8AC3CEE58BE82, 70F3BBFD67AF870B3E68745A, F553DD135F322450582A074B, 3EFF8F8F7B21B4B50449C89D, 1ABF43F7F739302464B43FB4, ADD7DBA94872F230E4E46C7D, 8E2BB359BFD1B21D7BB290A9, F5DE90EFB96971DCEB1E9E8E, B57012E9C4DC6761BB0B9140, FDD043101091F3EA92B21420, 4248963A242FAA4B960E93DE, D254F624FE199CF4D11E1664, 10E6C154C7EB20099C5FC1CC, 726B77263A4796B14855716B, 4A98543DF2EC4D4647F392D7, 1E1854C40CB32B26CB0CBDD4, 949B92D9093B3A0642628382, 43C17C64C0281BDFC7ADD757, E62C5E208336345C6E665361, D85DA7E5DB59394C218F8BF8, ECDAB792D58AC4B7A3855A4E, A63317961F376A255B853B16, A3E76146ECD5BA65D0C155E5, E78EA45FF5B4AAE89F3431B3, 6A9789D0CD239AA6BAFDEC9B, 76EE3116791626A364280BCB, 34E889AE749BBE45143ECBA6, 306D8CBE811A2D7E26227598, 531A0F90ACBEC3F7FE6DD8F2, 9CBBB59ECA08838FC4333B58, FD2F848EF22643CCBB590E1F, 2279097A8F9B32E989D04CD2, D64E8697F84DD05AEA708188, FA75710BB9CF127038F7A952, 03FC8548DF16B22EC84B6912, 9BD5454B057C081A1DFD1B7D, 64D92575AB816EAD9D869ED2, F13ED30B4DB40F9723AA9CE6, 1A6237169FF23FFFE6A4677E, DF864D1B2CFB0014BF14EF20, 9FF5A9FDDBAFBE7C2736F87E, D760F1603672969DD1F1CB0E, 87BF72AD50A98DC73A3A45CC, FDB6636C2906FD38467A925C, 6AC1CE498B0DA681412494CD, 734AD11913852D2922EABDDB, 66E4DD2C29CC04F5D5405449, CB966CE3A0D46D935D6D64DF, 81B1B2EDBF9A78C96DB44451, 39334735B4DFDE18A32C4E23, 84E92E93451253FB0C3FD8A8, F826F6EB986A0A172AF246A4, 542DCFF1191AB0E8C0A47162, AE4DA719F89398AB61139DC9, FE81D55DF87402922EACBCDC, 9CD5FFD5D7C2331F49864332, 558B1E1E78D52BE65F10FAA5, 88CAED382F673A063F1ED127, 852B0FF50BE310540142BC1D, 6B96E45021CA206EE122A956, 87607E75F0C5CB4BF9AAC212, CFC5BA39A4D5575AEB571C7E, E58B83DDBB1AB00A8120B859, B856E7A5B01D1EB92945B89B, 92098791C8832D0E27B9826E, 993E5B7AF6A764651238CDF2, 73DB5E7D448C4056209C864B, FA78CA387CE8429947ACAE98, CFA9E53E9C3C08000FF21552, FE0E6F63FF62C104C0C82855, A7D5379272E921B2BE2666DB, 204770C5E6968D1E8281D661, C2E3F6400F1C6447CF7A4AB2, 7F48E69D638290B8C93DAE76, 55145A5A47631C863610B526, DF0271DD4CC8C5B35A32FC2F, 6A0D410B23CC9584B3E84576, CAC402A2A3060D1607E8103C, A89013A6FB5F63C96924CD7D, 4D2163074F9DB8B83EE9DB21, D2901F581549826A29C2C8D8, 5D46DF615AF9307B9710D9E4, 904396A7708DDFA850989E35, F3CBC2BBA620DE33F8A5CB6C, A56CE03F49C411B3B7F6A343, 558E1B74281A6F4A052F963B, E9F1052D0D02B60B203125D2, 7A33D2002D7701A8110B34CD, 51F3AE0C97A5A00B7850E519, BD742D55378B702C0B3CD046, C79AFD74E056EC5CB2934DFE, 9712CFC7D43729E4AB06507F, 94B294F425C376565452521C, E149FA2886DDEB66D791C25C, 7AA77EAFEDD86E355833B40D, 4D2DEB4E3D74C4F01AF33763, 695E144CED08C1ED04EBCE80, 0B2F7884825B72C8797E1126, 6596B42CC725A04163F319A0, 1629B48CE68407C45B2048F3, 89FCFA930FCDC8BCB38C1931, 2569D6BFDD479EF91312F6C2, 3F43D738FEE26D8962968461, ); path = "doomgeneric"; sourceTree = "<group>"; };
+		DCDE125CFE3FC8411D3E08F8 = {isa = PBXGroup; children = (0A496C25BBAFE04F57CB398F, 3C455D32416F8628B75F5859, 07F851BFBB84AA83B7DDFC9C, ); path = "Bridge"; sourceTree = "<group>"; };
+		FE09FE1F7D6E914061450D10 = {isa = PBXGroup; children = (10AEAF7DBE057FB90814BB61, ); path = "App"; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		42AEFBAE01D2DFD981F7DA7D = {isa = PBXNativeTarget; buildConfigurationList = D89FF55D6FA096C5678B7677; buildPhases = (EC1DB8A0A48560DF29E383EB, AD4F9179DEDCBEF41159C858, A910662D9AED78F0D5518D87, ); buildRules = ( ); dependencies = ( ); name = MontexDOOM; productName = MontexDOOM; productReference = F5BF48AA40CAD7891EB709FC; productType = "com.apple.product-type.application"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1500; LastUpgradeCheck = 1500; TargetAttributes = {42AEFBAE01D2DFD981F7DA7D = {CreatedOnToolsVersion = 15.0; }; }; }; buildConfigurationList = 27199FC23269765858F43BB4; compatibilityVersion = "Xcode 14.0"; developmentRegion = ru; hasScannedForEncodings = 0; knownRegions = (ru, en, Base, ); mainGroup = 2B731CEFC6751AAE0EC69B98; productRefGroup = 8241ED42B56CC1DA7F726566; projectDirPath = ""; projectRoot = ""; targets = (42AEFBAE01D2DFD981F7DA7D, ); };
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A910662D9AED78F0D5518D87 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (037C7C35B4BE191CCE9C36C8, 535B2F414FF68541887D6669, ); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		EC1DB8A0A48560DF29E383EB = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (947B2DCD6851C92DB070B774, 69AF965F2FFB28C8AA75A1FB, D4247EA779C21A8514B59E6F, 866016E235C8EC1DED3A7CD0, C59F119AE6BB1F79B606B414, E72B7ABBC2A9F57F7F8C3932, 560A8616DEB36478B6C6BA06, D6FDB6DBF13B35A667A31878, E25AAB4658788F8E6B7541B3, 1BD82B343F132CFD7E6E208A, 79FCE49B8CE42CA88F2E57A4, 57CF1B5A11C9D349C2BA7BD4, 5DB6A30B9758F8E292F4ED44, 62DD6520B87E01DCA22499C9, 053AFE189A2B7251BBF847B4, 8748BFF13E75BDD7058C11B9, 9FCAE5DD7991C7DF195432FE, 4D5B8F6F7FE87F038CB469C0, 42D38B9A8868837A4AC474E6, AF4774E7CE07DF95AB03866F, F9810E927E41E25AEFD79B72, BAA644BE290994CFE4197518, B1B0B0BCEA4A842FF3B1F226, 2EB5134FF1AACE84F7AD80D3, 39946B4D884061BF7FDA77E2, E607A48A417A95FDBD67D9E1, A34470555A3EB7ED99102035, F60A75BE9C8D403762152141, EFD206E70D56CCC060FE164B, 97CC5DCCC8B268CAA2673C58, 11DFD5830E5249898A22379F, 3F1F68B25559BF9149D13041, F8AFD8C16899C02D0210D5CD, 6C7FB729D8A3894E37B92393, 36FEA829B6FA7A1FCD650471, FF3E7428A6B4E7F1B5E442C7, 14F3F256BE9AA48F2BCAB1C2, A13D72446CB71A40615CE1C2, F9E9D81CBEC88ABEF26BCAA8, C6D5719D3C6601DCC581EEE4, D72DDB7370AF3B0D0D4C3DEA, BD8F2924FAE94ADD4FDD50EE, 75EC5BA23062AA6555D445FA, 06B080044865BE901BE2A6E7, 3BC4F5E293F7C84BC2139DC9, 9B1BF6F9CDDC7CFA916107DB, A536BBA0A88574A6E14ED2A8, 920913E09735439DFB8A2086, 819C1372125DDF82B5A373F0, 5A698AEC9FABFEA24FAAFA78, BAE19B4391FE54DA24BF2B73, C1DC6842C10F0D1C7A00F0E2, F590A90F64FF91B05E5D59F5, 16A9AD1AAF3E24BD0FE47750, 8AE4254DF1873BCA7A597416, 5C51FD753E9656E068DFEA29, E52C94704C327780058F4E6B, 39E6DEE278CFE4C34014E684, 86A82E62FB812010C5B7237F, 4D1CE57CC278599A39E90784, FC980D3B2FF2A1C929A1A4A5, B3D14594525C853FD53C2EBA, BA655284ED21858C7F56CB67, 05658999729A3254ED155D82, 02332240D5835073AABB6D69, 9284463BEDA7F61605623945, 79E4B6236B55EA12CE8821E4, 325CC45ADAEC7E2B84B5EBD0, FC79E31DF4E0114059CD6176, 87059DB288127413442D5881, 1CFC40B28D25D4AA22793493, 35BC4B14BDECCC50BEDCB829, 515D7BD24E7F4EB13611F6B0, 894C0B4259A6AC62ADD69168, 67FC989F882A8F8E2573617B, 857E062D03AFC27C820C417F, 6D07BA0FFEF9E463827157FF, 23E6FFD09A02D14EA55A8C85, D96650F6A2DEA7508DCD8E51, DF582E01B4DBCD5992D02549, 5FC9E39B131032039C1E7B2B, 5F8F7C15E654DFEAF62D8B2B, A4CC9FED1054BCF28C71A1D3, B3304497C9E57D018AF34B35, FD33CAFF82FB020E800EC622, B8784838D52538642EA7F7C8, D007753E767A135D946E1038, 156528EB90D9F95E632709E2, F3DA1526CEDCDCF764C74019, 8F9F65B070B6666E716AA4AA, ); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		09D2A97EC581DB30FC11C447 = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.montex.doom; INFOPLIST_FILE = MontexDOOM/Info.plist; GENERATE_INFOPLIST_FILE = NO; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = ""; TARGETED_DEVICE_FAMILY = 1; SWIFT_OBJC_BRIDGING_HEADER = "MontexDOOM/Bridge/MontexDOOM-Bridging-Header.h"; HEADER_SEARCH_PATHS = ("$(SRCROOT)/EngineSource/doomgeneric", "$(SRCROOT)/MontexDOOM/Engine", "$(SRCROOT)/MontexDOOM/Bridge"); GCC_PREPROCESSOR_DEFINITIONS = ("FEATURE_SOUND=1", "$(inherited)"); LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks"); SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; ENABLE_BITCODE = NO; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0; }; name = Release; };
+		0B7AB2ACF9815C997604B822 = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = com.montex.doom; INFOPLIST_FILE = MontexDOOM/Info.plist; GENERATE_INFOPLIST_FILE = NO; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = ""; TARGETED_DEVICE_FAMILY = 1; SWIFT_OBJC_BRIDGING_HEADER = "MontexDOOM/Bridge/MontexDOOM-Bridging-Header.h"; HEADER_SEARCH_PATHS = ("$(SRCROOT)/EngineSource/doomgeneric", "$(SRCROOT)/MontexDOOM/Engine", "$(SRCROOT)/MontexDOOM/Bridge"); GCC_PREPROCESSOR_DEFINITIONS = ("FEATURE_SOUND=1", "$(inherited)"); LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks"); SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; ENABLE_BITCODE = NO; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0; }; name = Debug; };
+		78B1813187FAA8EDA065B55E = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; CLANG_CXX_LANGUAGE_STANDARD = "gnu++17"; GCC_C_LANGUAGE_STANDARD = gnu11; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; ENABLE_STRICT_OBJC_MSGSEND = YES; GCC_NO_COMMON_BLOCKS = YES; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; GCC_OPTIMIZATION_LEVEL = s; SWIFT_OPTIMIZATION_LEVEL = "-O"; SWIFT_COMPILATION_MODE = wholemodule; VALIDATE_PRODUCT = YES; }; name = Release; };
+		8038E00A22F0A72EE3AF54D4 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; CLANG_CXX_LANGUAGE_STANDARD = "gnu++17"; GCC_C_LANGUAGE_STANDARD = gnu11; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; ENABLE_STRICT_OBJC_MSGSEND = YES; GCC_NO_COMMON_BLOCKS = YES; DEBUG_INFORMATION_FORMAT = dwarf; ONLY_ACTIVE_ARCH = YES; GCC_OPTIMIZATION_LEVEL = 0; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; ENABLE_TESTABILITY = YES; }; name = Debug; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		27199FC23269765858F43BB4 = {isa = XCConfigurationList; buildConfigurations = (8038E00A22F0A72EE3AF54D4, 78B1813187FAA8EDA065B55E, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		D89FF55D6FA096C5678B7677 = {isa = XCConfigurationList; buildConfigurations = (0B7AB2ACF9815C997604B822, 09D2A97EC581DB30FC11C447, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595;
+}
