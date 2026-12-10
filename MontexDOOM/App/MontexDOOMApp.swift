@@ -1,45 +1,25 @@
-import SwiftUI
-import UIKit
 
-final class AppDelegate: NSObject, UIApplicationDelegate {
-    func application(_ application: UIApplication,
-                      supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
-        .landscape
-    }
-}
+import SwiftUI
 
 @main
 struct MontexDOOMApp: App {
-    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @StateObject private var model = EngineModel()
-    @Environment(\.scenePhase) private var scenePhase
-
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environmentObject(model)
+            MainMenuView()
                 .preferredColorScheme(.dark)
                 .statusBarHidden(true)
-                .persistentSystemOverlays(.hidden)
-        }
-        .onChange(of: scenePhase) { phase in
-            model.scenePhaseChanged(phase)
+                .modifier(HideSystemOverlaysCompat())
         }
     }
 }
 
-struct RootView: View {
-    @EnvironmentObject private var model: EngineModel
-
-    var body: some View {
-        ZStack {
-            if model.isInGame {
-                GameView().transition(.opacity)
-            } else {
-                MainMenuView().transition(.opacity)
-            }
+private struct HideSystemOverlaysCompat: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 16.0, *) {
+            content.persistentSystemOverlays(.hidden)
+        } else {
+            content
         }
-        .animation(.easeInOut(duration: 0.25), value: model.isInGame)
-        .onAppear { model.bootstrap() }
     }
 }
