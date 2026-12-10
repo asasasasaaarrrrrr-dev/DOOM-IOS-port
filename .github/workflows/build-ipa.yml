@@ -1,3 +1,4 @@
+
 # Montex DOOM — сборка неподписанного .ipa на GitHub Actions.
 # Запуск: push в main или вручную (Actions → Build IPA → Run workflow).
 # Результат: артефакт MontexDOOM-ipa (MontexDOOM.ipa) на странице запуска.
@@ -32,6 +33,7 @@ jobs:
       - name: Build (Release, iphoneos, no code signing)
         run: |
           set -o pipefail
+
           xcodebuild \
             -project MontexDOOM.xcodeproj \
             -target MontexDOOM \
@@ -43,7 +45,25 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             build 2>&1 | tee build.log
 
+      - name: Show compiler errors
+        if: always()
+        run: |
+          echo "========== COMPILER ERRORS =========="
+
+          if [ -f build.log ]; then
+            grep -n -i -B 5 -A 10 "error:" build.log || true
+
+            echo "========== SWIFT WARNINGS =========="
+            grep -n -i "warning:" build.log || true
+
+            echo "========== BUILD RESULT =========="
+            grep -E "BUILD SUCCEEDED|BUILD FAILED" build.log || true
+          else
+            echo "build.log does not exist"
+          fi
+
       - name: Package IPA
+        if: success()
         run: |
           APP=build/Release-iphoneos/MontexDOOM.app
           test -d "$APP" || { echo "MontexDOOM.app not found"; exit 1; }
@@ -53,15 +73,17 @@ jobs:
           ls -lh MontexDOOM.ipa
 
       - name: Upload IPA
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: MontexDOOM-ipa
           path: MontexDOOM.ipa
           if-no-files-found: error
 
-      - name: Upload build log on failure
-        if: failure()
+      - name: Upload build log
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: build-log
           path: build.log
+          if-no-files-found: warn
