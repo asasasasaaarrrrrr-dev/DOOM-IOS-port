@@ -14,6 +14,39 @@ struct MainMenuView: View {
     @State private var showImporter = false
 
     var body: some View {
+        Group {
+            if model.isInGame {
+                GameView()
+            } else {
+                mainMenu
+            }
+        }
+        .fileImporter(
+            isPresented: $showImporter,
+            allowedContentTypes: [.data],
+            allowsMultipleSelection: false
+        ) {
+            model.importWAD(from: $0)
+        }
+        .alert(
+            "Montex DOOM",
+            isPresented: Binding(
+                get: { model.alertMessage != nil },
+                set: { if !$0 { model.alertMessage = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(model.alertMessage ?? "")
+        }
+        .onAppear {
+            model.bootstrap()
+        }
+    }
+
+    // MARK: - Main Menu
+
+    private var mainMenu: some View {
         ZStack {
             LinearGradient(
                 colors: [
@@ -47,25 +80,9 @@ struct MainMenuView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
         }
-        .fileImporter(
-            isPresented: $showImporter,
-            allowedContentTypes: [.data],
-            allowsMultipleSelection: false
-        ) {
-            model.importWAD(from: $0)
-        }
-        .alert(
-            "Montex DOOM",
-            isPresented: Binding(
-                get: { model.alertMessage != nil },
-                set: { if !$0 { model.alertMessage = nil } }
-            )
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(model.alertMessage ?? "")
-        }
     }
+
+    // MARK: - Left Column
 
     private var leftColumn: some View {
         HStack(spacing: 20) {
@@ -82,14 +99,23 @@ struct MainMenuView: View {
                     RoundedRectangle(cornerRadius: 14)
                         .stroke(Theme.stroke)
                 )
-                .shadow(color: Theme.accent.opacity(0.35), radius: 24)
+                .shadow(
+                    color: Theme.accent.opacity(0.35),
+                    radius: 24
+                )
                 .frame(maxHeight: .infinity)
 
             VStack(alignment: .leading, spacing: 12) {
                 LogoView()
 
                 Text("FREEDOOM PHASE 1")
-                    .font(.system(size: 15, weight: .heavy, design: .rounded))
+                    .font(
+                        .system(
+                            size: 15,
+                            weight: .heavy,
+                            design: .rounded
+                        )
+                    )
                     .foregroundStyle(.white.opacity(0.85))
 
                 wadCard
@@ -100,13 +126,29 @@ struct MainMenuView: View {
                     HStack(spacing: 10) {
                         Image(systemName: "play.fill")
 
-                        Text(model.state == .paused ? "CONTINUE" : "PLAY")
+                        Text(
+                            model.state == .paused
+                            ? "CONTINUE"
+                            : "PLAY"
+                        )
                     }
-                    .font(.system(size: 24, weight: .black, design: .rounded))
-                    .frame(maxWidth: .infinity, minHeight: 58)
+                    .font(
+                        .system(
+                            size: 24,
+                            weight: .black,
+                            design: .rounded
+                        )
+                    )
+                    .frame(
+                        maxWidth: .infinity,
+                        minHeight: 58
+                    )
                     .background(
                         LinearGradient(
-                            colors: [Theme.accent, Theme.accentDeep],
+                            colors: [
+                                Theme.accent,
+                                Theme.accentDeep
+                            ],
                             startPoint: .top,
                             endPoint: .bottom
                         )
@@ -117,29 +159,51 @@ struct MainMenuView: View {
                             style: .continuous
                         )
                     )
-                    .shadow(color: Theme.accent.opacity(0.6), radius: 16, y: 4)
+                    .shadow(
+                        color: Theme.accent.opacity(0.6),
+                        radius: 16,
+                        y: 4
+                    )
                 }
                 .buttonStyle(PressScaleStyle())
-                .disabled(model.wad == nil && model.state == .idle)
-                .opacity(model.wad == nil && model.state == .idle ? 0.45 : 1)
+                .disabled(
+                    model.wad == nil &&
+                    model.state == .idle
+                )
+                .opacity(
+                    model.wad == nil &&
+                    model.state == .idle ? 0.45 : 1
+                )
 
                 Button {
                     showImporter = true
                 } label: {
-                    Label("IMPORT WAD", systemImage: "square.and.arrow.down")
-                        .font(.system(size: 15, weight: .bold, design: .rounded))
-                        .frame(maxWidth: .infinity, minHeight: 42)
-                        .background(Theme.panel)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(Theme.stroke)
+                    Label(
+                        "IMPORT WAD",
+                        systemImage: "square.and.arrow.down"
+                    )
+                    .font(
+                        .system(
+                            size: 15,
+                            weight: .bold,
+                            design: .rounded
                         )
-                        .clipShape(
-                            RoundedRectangle(
-                                cornerRadius: 12,
-                                style: .continuous
-                            )
+                    )
+                    .frame(
+                        maxWidth: .infinity,
+                        minHeight: 42
+                    )
+                    .background(Theme.panel)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Theme.stroke)
+                    )
+                    .clipShape(
+                        RoundedRectangle(
+                            cornerRadius: 12,
+                            style: .continuous
                         )
+                    )
                 }
                 .buttonStyle(PressScaleStyle())
             }
@@ -147,6 +211,8 @@ struct MainMenuView: View {
         }
         .foregroundStyle(.white)
     }
+
+    // MARK: - WAD Card
 
     private var wadCard: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -174,9 +240,18 @@ struct MainMenuView: View {
                     .foregroundStyle(.white.opacity(0.6))
             }
         }
-        .font(.system(size: 12, weight: .medium, design: .monospaced))
+        .font(
+            .system(
+                size: 12,
+                weight: .medium,
+                design: .monospaced
+            )
+        )
         .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(
+            maxWidth: .infinity,
+            alignment: .leading
+        )
         .background(Theme.panel)
         .clipShape(
             RoundedRectangle(
@@ -187,15 +262,29 @@ struct MainMenuView: View {
     }
 }
 
+// MARK: - Logo
+
 struct LogoView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: -6) {
             Text("MONTEX")
-                .font(.system(size: 16, weight: .heavy, design: .rounded))
+                .font(
+                    .system(
+                        size: 16,
+                        weight: .heavy,
+                        design: .rounded
+                    )
+                )
                 .foregroundStyle(.white.opacity(0.7))
 
             Text("DOOM")
-                .font(.system(size: 50, weight: .black, design: .default))
+                .font(
+                    .system(
+                        size: 50,
+                        weight: .black,
+                        design: .default
+                    )
+                )
                 .italic()
                 .foregroundStyle(
                     LinearGradient(
@@ -208,10 +297,15 @@ struct LogoView: View {
                         endPoint: .bottom
                     )
                 )
-                .shadow(color: Theme.accent.opacity(0.7), radius: 12)
+                .shadow(
+                    color: Theme.accent.opacity(0.7),
+                    radius: 12
+                )
         }
     }
 }
+
+// MARK: - Engine Log
 
 struct LogPanel: View {
     let logs: [LogLine]
@@ -222,7 +316,13 @@ struct LogPanel: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("ENGINE LOG")
-                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    .font(
+                        .system(
+                            size: 12,
+                            weight: .heavy,
+                            design: .rounded
+                        )
+                    )
 
                 Spacer()
 
@@ -234,23 +334,37 @@ struct LogPanel: View {
 
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 3) {
+                    LazyVStack(
+                        alignment: .leading,
+                        spacing: 3
+                    ) {
                         ForEach(logs) { line in
                             Text(line.text)
-                                .font(.system(size: 10.5, design: .monospaced))
+                                .font(
+                                    .system(
+                                        size: 10.5,
+                                        design: .monospaced
+                                    )
+                                )
                                 .foregroundStyle(
                                     line.isError
                                     ? Color.red.opacity(0.9)
                                     : Color.white.opacity(0.75)
                                 )
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .frame(
+                                    maxWidth: .infinity,
+                                    alignment: .leading
+                                )
                                 .id(line.id)
                         }
                     }
                 }
                 .onChange(of: logs.last?.id) { id in
                     if let id {
-                        proxy.scrollTo(id, anchor: .bottom)
+                        proxy.scrollTo(
+                            id,
+                            anchor: .bottom
+                        )
                     }
                 }
             }
@@ -272,6 +386,8 @@ struct LogPanel: View {
     }
 }
 
+// MARK: - Status Indicator
+
 struct StatusIndicator: View {
     let text: String
     let color: Color
@@ -283,17 +399,27 @@ struct StatusIndicator: View {
             Circle()
                 .fill(color)
                 .frame(width: 8, height: 8)
-                .shadow(color: color, radius: pulse ? 6 : 1)
+                .shadow(
+                    color: color,
+                    radius: pulse ? 6 : 1
+                )
                 .onAppear {
                     withAnimation(
-                        .easeInOut(duration: 0.9).repeatForever()
+                        .easeInOut(duration: 0.9)
+                            .repeatForever()
                     ) {
                         pulse = true
                     }
                 }
 
             Text(text)
-                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                .font(
+                    .system(
+                        size: 11,
+                        weight: .bold,
+                        design: .monospaced
+                    )
+                )
                 .foregroundStyle(color)
         }
         .padding(.horizontal, 8)
@@ -303,10 +429,14 @@ struct StatusIndicator: View {
     }
 }
 
+// MARK: - Button Animation
+
 struct PressScaleStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .scaleEffect(
+                configuration.isPressed ? 0.96 : 1
+            )
             .animation(
                 .easeOut(duration: 0.12),
                 value: configuration.isPressed
