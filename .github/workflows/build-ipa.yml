@@ -1,36 +1,72 @@
 
-# Montex DOOM — сборка неподписанного .ipa на GitHub Actions.
-# Запуск: push в main или вручную (Actions → Build IPA → Run workflow).
-# Результат: артефакт MontexDOOM-ipa (MontexDOOM.ipa) на странице запуска.
-
-name: Build IPA
+name: MontexDOOM Build
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: montexdoom-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
+    name: Build iOS Release
     runs-on: macos-15
-    timeout-minutes: 40
+    timeout-minutes: 45
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Xcode version
+      - name: Select Xcode
         run: |
+          if [ -d "/Applications/Xcode_16.4.app" ]; then
+            sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
+          fi
+
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
-      - name: Check WAD
+      - name: Check project files
         run: |
-          test -f MontexDOOM/Resources/freedoom1.wad || { echo "freedoom1.wad not found"; exit 1; }
-          head -c 4 MontexDOOM/Resources/freedoom1.wad | grep -q IWAD || { echo "freedoom1.wad is not an IWAD"; exit 1; }
-          ls -lh MontexDOOM/Resources/freedoom1.wad
+          test -d "MontexDOOM.xcodeproj"
+          test -f "MontexDOOM.xcodeproj/project.pbxproj"
+          test -d "MontexDOOM"
 
-      - name: Build (Release, iphoneos, no code signing)
+      - name: Validate Freedoom WAD
+        run: |
+          WAD="MontexDOOM/Resources/freedoom1.wad"
+
+          if [ ! -s "$WAD" ]; then
+            echo "::error::freedoom1.wad is missing or empty"
+            exit 1
+          fi
+
+          python3 -c '
+          import pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          with p.open("rb") as f:
+              magic = f.read(4)
+          if magic != b"IWAD":
+              print("Invalid WAD header:", magic)
+              sys.exit(1)
+          print("IWAD header OK")
+          ' "$WAD"
+
+          ls -lh "$WAD"
+
+      - name: Build MontexDOOM
         run: |
           set -o pipefail
 
@@ -39,51 +75,67 @@ jobs:
             -target MontexDOOM \
             -configuration Release \
             -sdk iphoneos \
-            SYMROOT="$PWD/build" \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$PWD/DerivedData" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build 2>&1 | tee build.log
 
-      - name: Show compiler errors
-        if: always()
-        run: |
-          echo "========== COMPILER ERRORS =========="
-
-          if [ -f build.log ]; then
-            grep -n -i -B 5 -A 10 "error:" build.log || true
-
-            echo "========== SWIFT WARNINGS =========="
-            grep -n -i "warning:" build.log || true
-
-            echo "========== BUILD RESULT =========="
-            grep -E "BUILD SUCCEEDED|BUILD FAILED" build.log || true
-          else
-            echo "build.log does not exist"
-          fi
-
-      - name: Package IPA
+      - name: Check build output
         if: success()
         run: |
-          APP=build/Release-iphoneos/MontexDOOM.app
-          test -d "$APP" || { echo "MontexDOOM.app not found"; exit 1; }
+          APP="DerivedData/Build/Products/Release-iphoneos/MontexDOOM.app"
+
+          if [ ! -d "$APP" ]; then
+            echo "::error::MontexDOOM.app was not generated"
+            exit 1
+          fi
+
+          echo "Build output:"
+          ls -lah "$APP"
+
+      - name: Create unsigned IPA
+        if: success()
+        run: |
+          APP="DerivedData/Build/Products/Release-iphoneos/MontexDOOM.app"
+
           mkdir -p Payload
-          cp -R "$APP" Payload/
-          zip -qry MontexDOOM.ipa Payload
+          cp -R "$APP" Payload/MontexDOOM.app
+
+          /usr/bin/zip -qry MontexDOOM.ipa Payload
+
+          echo "IPA created:"
           ls -lh MontexDOOM.ipa
+
+      - name: Show build errors
+        if: always()
+        run: |
+          if [ -f build.log ]; then
+            echo "========== ERRORS =========="
+            grep -n -i -B 4 -A 8 "error:" build.log || true
+
+            echo "========== WARNINGS =========="
+            grep -n -i "warning:" build.log || true
+
+            echo "========== RESULT =========="
+            grep -E "BUILD SUCCEEDED|BUILD FAILED" build.log || true
+          fi
 
       - name: Upload IPA
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: MontexDOOM-ipa
+          name: MontexDOOM-IPA
           path: MontexDOOM.ipa
           if-no-files-found: error
+          retention-days: 14
 
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-log
+          name: MontexDOOM-Build-Log
           path: build.log
           if-no-files-found: warn
+          retention-days: 14
