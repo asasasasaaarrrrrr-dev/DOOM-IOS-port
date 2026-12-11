@@ -1,4 +1,3 @@
-
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -17,6 +16,8 @@ struct MainMenuView: View {
         Group {
             if model.isInGame {
                 GameView()
+            } else if model.showCampaignSelection {
+                campaignSelection
             } else {
                 mainMenu
             }
@@ -48,6 +49,27 @@ struct MainMenuView: View {
 
     private var mainMenu: some View {
         ZStack {
+            menuBackground
+
+            HStack(spacing: 18) {
+                leftColumn
+
+                LogPanel(
+                    logs: model.logs,
+                    statusText: model.statusText,
+                    statusColor: model.statusColor
+                )
+                .frame(maxWidth: 330)
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
+        }
+    }
+
+    // MARK: - Background
+
+    private var menuBackground: some View {
+        ZStack {
             LinearGradient(
                 colors: [
                     Color(red: 0.05, green: 0.02, blue: 0.02),
@@ -66,19 +88,6 @@ struct MainMenuView: View {
                 endRadius: 520
             )
             .ignoresSafeArea()
-
-            HStack(spacing: 18) {
-                leftColumn
-
-                LogPanel(
-                    logs: model.logs,
-                    statusText: model.statusText,
-                    statusColor: model.statusColor
-                )
-                .frame(maxWidth: 330)
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
         }
     }
 
@@ -108,7 +117,7 @@ struct MainMenuView: View {
             VStack(alignment: .leading, spacing: 12) {
                 LogoView()
 
-                Text("FREEDOOM PHASE 1")
+                Text("FREEDOOM CAMPAIGNS")
                     .font(
                         .system(
                             size: 15,
@@ -128,8 +137,8 @@ struct MainMenuView: View {
 
                         Text(
                             model.state == .paused
-                            ? "CONTINUE"
-                            : "PLAY"
+                                ? "CONTINUE"
+                                : "PLAY"
                         )
                     }
                     .font(
@@ -167,11 +176,13 @@ struct MainMenuView: View {
                 }
                 .buttonStyle(PressScaleStyle())
                 .disabled(
-                    model.wad == nil &&
+                    !model.hasAnyWAD &&
+                    !model.isInGame &&
                     model.state == .idle
                 )
                 .opacity(
-                    model.wad == nil &&
+                    !model.hasAnyWAD &&
+                    !model.isInGame &&
                     model.state == .idle ? 0.45 : 1
                 )
 
@@ -215,34 +226,25 @@ struct MainMenuView: View {
     // MARK: - WAD Card
 
     private var wadCard: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if let wad = model.wad {
-                Label(
-                    wad.url.lastPathComponent,
-                    systemImage: "checkmark.seal.fill"
-                )
-                .foregroundStyle(.green)
+        VStack(alignment: .leading, spacing: 9) {
+            campaignStatusRow(
+                campaign: .phase1,
+                wad: model.phase1WAD,
+                source: model.phase1WADSource
+            )
 
-                Text(
-                    "\(wad.title) · \(wad.episodeMaps) карт · \(ByteCountFormatter.string(fromByteCount: Int64(wad.byteSize), countStyle: .file))"
-                )
+            Divider()
+                .overlay(Theme.stroke)
 
-                Text("Источник: \(model.wadSource)")
-                    .foregroundStyle(.white.opacity(0.5))
-            } else {
-                Label(
-                    "WAD не найден",
-                    systemImage: "exclamationmark.triangle.fill"
-                )
-                .foregroundStyle(.orange)
-
-                Text("Импортируйте freedoom1.wad через Файлы")
-                    .foregroundStyle(.white.opacity(0.6))
-            }
+            campaignStatusRow(
+                campaign: .phase2,
+                wad: model.phase2WAD,
+                source: model.phase2WADSource
+            )
         }
         .font(
             .system(
-                size: 12,
+                size: 11,
                 weight: .medium,
                 design: .monospaced
             )
@@ -259,6 +261,211 @@ struct MainMenuView: View {
                 style: .continuous
             )
         )
+    }
+
+    private func campaignStatusRow(
+        campaign: WADCampaign,
+        wad: WADInfo?,
+        source: String
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            if let wad {
+                Label(
+                    campaign.title,
+                    systemImage: "checkmark.seal.fill"
+                )
+                .foregroundStyle(.green)
+
+                Text(
+                    "\(wad.episodeMaps) карт · \(ByteCountFormatter.string(fromByteCount: Int64(wad.byteSize), countStyle: .file))"
+                )
+                .foregroundStyle(.white.opacity(0.8))
+
+                Text("Источник: \(source)")
+                    .foregroundStyle(.white.opacity(0.5))
+            } else {
+                Label(
+                    "\(campaign.title) — НЕ НАЙДЕН",
+                    systemImage: "exclamationmark.triangle.fill"
+                )
+                .foregroundStyle(.orange)
+
+                Text(campaign.fileName)
+                    .foregroundStyle(.white.opacity(0.55))
+            }
+        }
+    }
+
+    // MARK: - Campaign Selection
+
+    private var campaignSelection: some View {
+        ZStack {
+            menuBackground
+
+            VStack(spacing: 18) {
+                HStack {
+                    Button {
+                        model.cancelCampaignSelection()
+                    } label: {
+                        Label("BACK", systemImage: "chevron.left")
+                            .font(
+                                .system(
+                                    size: 13,
+                                    weight: .bold,
+                                    design: .rounded
+                                )
+                            )
+                            .foregroundStyle(.white.opacity(0.8))
+                    }
+
+                    Spacer()
+
+                    Text("CAMPAIGN SELECT")
+                        .font(
+                            .system(
+                                size: 13,
+                                weight: .heavy,
+                                design: .rounded
+                            )
+                        )
+                        .foregroundStyle(.white.opacity(0.7))
+                }
+
+                Spacer(minLength: 4)
+
+                LogoView()
+
+                Text("CHOOSE YOUR CAMPAIGN")
+                    .font(
+                        .system(
+                            size: 16,
+                            weight: .black,
+                            design: .rounded
+                        )
+                    )
+                    .foregroundStyle(.white.opacity(0.85))
+
+                campaignButton(
+                    campaign: .phase1,
+                    wad: model.phase1WAD
+                )
+
+                campaignButton(
+                    campaign: .phase2,
+                    wad: model.phase2WAD
+                )
+
+                Spacer(minLength: 4)
+
+                Text("Select a campaign to start the game.")
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.4))
+            }
+            .frame(maxWidth: 520)
+            .padding(24)
+        }
+    }
+
+    private func campaignButton(
+        campaign: WADCampaign,
+        wad: WADInfo?
+    ) -> some View {
+        Button {
+            model.startCampaign(campaign)
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "skull.fill")
+                    .font(.system(size: 25, weight: .black))
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 48, height: 48)
+                    .background(Theme.accent.opacity(0.12))
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 12)
+                    )
+
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(campaign.title.uppercased())
+                        .font(
+                            .system(
+                                size: 17,
+                                weight: .black,
+                                design: .rounded
+                            )
+                        )
+                        .foregroundStyle(.white)
+
+                    Text(campaign.subtitle)
+                        .font(
+                            .system(
+                                size: 10,
+                                weight: .medium,
+                                design: .monospaced
+                            )
+                        )
+                        .foregroundStyle(.white.opacity(0.55))
+
+                    if let wad {
+                        Text(
+                            "\(wad.episodeMaps) MAPS · \(wad.url.lastPathComponent)"
+                        )
+                        .font(
+                            .system(
+                                size: 10,
+                                weight: .medium,
+                                design: .monospaced
+                            )
+                        )
+                        .foregroundStyle(.green)
+                    } else {
+                        Text("WAD NOT FOUND · \(campaign.fileName)")
+                            .font(
+                                .system(
+                                    size: 10,
+                                    weight: .bold,
+                                    design: .monospaced
+                                )
+                            )
+                            .foregroundStyle(.orange)
+                    }
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.white.opacity(0.5))
+            }
+            .padding(15)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                LinearGradient(
+                    colors: [
+                        Theme.accent.opacity(wad == nil ? 0.04 : 0.22),
+                        Color.white.opacity(0.04)
+                    ],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 15)
+                    .stroke(
+                        wad == nil
+                            ? Theme.stroke
+                            : Theme.accent.opacity(0.55),
+                        lineWidth: 1
+                    )
+            )
+            .clipShape(
+                RoundedRectangle(
+                    cornerRadius: 15,
+                    style: .continuous
+                )
+            )
+        }
+        .buttonStyle(PressScaleStyle())
+        .disabled(wad == nil)
+        .opacity(wad == nil ? 0.48 : 1)
     }
 }
 
@@ -348,8 +555,8 @@ struct LogPanel: View {
                                 )
                                 .foregroundStyle(
                                     line.isError
-                                    ? Color.red.opacity(0.9)
-                                    : Color.white.opacity(0.75)
+                                        ? Color.red.opacity(0.9)
+                                        : Color.white.opacity(0.75)
                                 )
                                 .frame(
                                     maxWidth: .infinity,

@@ -35,7 +35,6 @@ typedef NS_ENUM(uint8_t, MXKey) {
 @property (nonatomic, readonly) BOOL menuActive;
 @property (nonatomic, readonly) BOOL hasStarted;
 
-/// Starts the engine with an IWAD. Works once per process (vanilla engine uses global state).
 - (BOOL)startWithWADPath:(NSString *)path error:(NSError **)error;
 - (void)pause;
 - (void)resume;
@@ -48,8 +47,12 @@ typedef NS_ENUM(uint8_t, MXKey) {
 
 @end
 
-/// UIView that shows the engine framebuffer (CADisplayLink driven, nearest-neighbour scaling).
+/// UIView that shows the engine framebuffer.
 @interface MXRenderView : UIView
+
+/// FPS calculated from newly received engine frames.
+@property (nonatomic, copy, nullable) void (^fpsHandler)(NSInteger fps);
+
 @end
 
 NS_ASSUME_NONNULL_END
