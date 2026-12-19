@@ -269,7 +269,7 @@ struct MainMenuView: View {
                 glassDivider
 
                 VStack(alignment: .leading, spacing: 9) {
-                    Text("ENGINE STATUS")
+                    Text("СТАТУС ДВИЖКА")
                         .font(.system(size: 9, weight: .bold, design: .monospaced))
                         .foregroundColor(Theme.secondary)
 
@@ -385,7 +385,7 @@ struct MainMenuView: View {
                     .font(.system(size: 38, weight: .black, design: .rounded))
                     .foregroundColor(.white)
 
-                Text("ВЫБЕРИ WAD-ФАЙЛ")
+                Text("WAD-ФАЙЛ")
                     .font(.system(size: 10, weight: .medium, design: .monospaced))
                     .foregroundColor(Theme.secondary)
             }
