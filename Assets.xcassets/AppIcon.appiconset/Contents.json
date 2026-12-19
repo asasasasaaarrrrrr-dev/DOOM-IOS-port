@@ -1,15 +1,14 @@
-
 {
-  "images" : [
+  "images": [
     {
-      "filename" : "appicon.jpeg",
-      "idiom" : "universal",
-      "platform" : "ios",
-      "size" : "1024x1024"
+      "size": "1024x1024",
+      "filename": "AppIcon.png",
+      "platform": "ios",
+      "idiom": "universal"
     }
   ],
-  "info" : {
-    "author" : "xcode",
-    "version" : 1
+  "info": {
+    "author": "xcode",
+    "version": 1
   }
 }
