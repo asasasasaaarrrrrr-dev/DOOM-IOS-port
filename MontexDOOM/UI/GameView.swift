@@ -1,3 +1,4 @@
+
 import SwiftUI
 import UIKit
 
@@ -110,9 +111,11 @@ struct GameView: View {
 
             HStack(spacing: 3) {
                 dpadButton("chevron.left", vector: CGPoint(x: -1, y: 0))
+
                 RoundedRectangle(cornerRadius: 7)
                     .fill(Color.white.opacity(0.08))
                     .frame(width: 34, height: 34)
+
                 dpadButton("chevron.right", vector: CGPoint(x: 1, y: 0))
             }
 
@@ -126,6 +129,7 @@ struct GameView: View {
     ) -> some View {
         Button {
             model.setMove(vector)
+
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
                 model.setMove(.zero)
             }
@@ -146,7 +150,8 @@ struct GameView: View {
     private var rightControls: some View {
         VStack(spacing: 22) {
             HStack(spacing: 10) {
-                shoulderButton("−", key: .previousWeaponFallback)
+                shoulderButtonPlaceholder("−")
+
                 Button {
                     showSettings.toggle()
                 } label: {
@@ -156,6 +161,7 @@ struct GameView: View {
                         .background(controlBackground)
                         .overlay(Circle().stroke(controlBorder, lineWidth: 1))
                 }
+
                 shoulderButton("+", key: .nextWeapon)
             }
 
@@ -172,6 +178,16 @@ struct GameView: View {
             }
         }
         .foregroundColor(.white)
+    }
+
+    private func shoulderButtonPlaceholder(_ title: String) -> some View {
+        Text(title)
+            .font(.system(size: 12, weight: .bold, design: .monospaced))
+            .foregroundColor(.white.opacity(0.45))
+            .frame(minWidth: 34, minHeight: 34)
+            .padding(.horizontal, 3)
+            .background(controlBackground)
+            .overlay(Capsule().stroke(controlBorder.opacity(0.5), lineWidth: 1))
     }
 
     private func gameButton(_ title: String, key: MXKey) -> some View {
@@ -212,7 +228,9 @@ struct GameView: View {
                 HStack {
                     Text("ИГРОВЫЕ НАСТРОЙКИ")
                         .font(.system(size: 13, weight: .bold))
+
                     Spacer()
+
                     Button {
                         showSettings = false
                     } label: {
@@ -226,11 +244,13 @@ struct GameView: View {
 
                     Text("ЧУВСТВИТЕЛЬНОСТЬ ОБЗОРА")
                         .font(.system(size: 10, weight: .bold))
+
                     Slider(value: $model.lookSensitivity, in: 0.3...2.5)
                         .tint(Theme.accent)
 
                     Text("ПРОЗРАЧНОСТЬ КНОПОК")
                         .font(.system(size: 10, weight: .bold))
+
                     Slider(value: $model.controlOpacity, in: 0.25...1)
                         .tint(Theme.accent)
                 }
