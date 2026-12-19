@@ -1,3 +1,4 @@
+
 import Foundation
 import SwiftUI
 
@@ -26,19 +27,27 @@ final class EngineModel: ObservableObject {
     @Published private(set) var selectedCampaign: WADCampaign?
 
     @Published var showFPS: Bool {
-        didSet { UserDefaults.standard.set(showFPS, forKey: "settings.showFPS") }
+        didSet {
+            UserDefaults.standard.set(showFPS, forKey: "settings.showFPS")
+        }
     }
 
     @Published var lookSensitivity: Double {
-        didSet { UserDefaults.standard.set(lookSensitivity, forKey: "settings.lookSensitivity") }
+        didSet {
+            UserDefaults.standard.set(lookSensitivity, forKey: "settings.lookSensitivity")
+        }
     }
 
     @Published var controlOpacity: Double {
-        didSet { UserDefaults.standard.set(controlOpacity, forKey: "settings.controlOpacity") }
+        didSet {
+            UserDefaults.standard.set(controlOpacity, forKey: "settings.controlOpacity")
+        }
     }
 
     @Published var autoPause: Bool {
-        didSet { UserDefaults.standard.set(autoPause, forKey: "settings.autoPause") }
+        didSet {
+            UserDefaults.standard.set(autoPause, forKey: "settings.autoPause")
+        }
     }
 
     private let bridge = MXEngineBridge.shared
@@ -408,7 +417,40 @@ final class EngineModel: ObservableObject {
     }
 
     func key(_ key: MXKey, pressed: Bool) {
-        bridge.send(key, pressed: pressed)
+        let isActionKey = key == .use || key == .fire
+
+        let resolvedKey: MXKey =
+            menuActive && isActionKey ? .enter : key
+
+        let keyName: String
+
+        switch key {
+        case .use:
+            keyName = "USE"
+        case .fire:
+            keyName = "FIRE"
+        case .enter:
+            keyName = "ENTER"
+        case .nextWeapon:
+            keyName = "NEXT WEAPON"
+        case .escape:
+            keyName = "ESCAPE"
+        case .map:
+            keyName = "MAP"
+        case .yes:
+            keyName = "YES"
+        case .no:
+            keyName = "NO"
+        @unknown default:
+            keyName = "KEY"
+        }
+
+        append(
+            "INPUT: \(keyName) \(pressed ? "DOWN" : "UP")"
+            + (menuActive && isActionKey ? " → ENTER" : "")
+        )
+
+        bridge.send(resolvedKey, pressed: pressed)
     }
 
     // MARK: - Status
