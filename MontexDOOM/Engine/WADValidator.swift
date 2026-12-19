@@ -48,9 +48,7 @@ struct WADInfo: Identifiable, Equatable {
                 : "Freedoom: Phase 2"
         }
 
-        return campaign == .phase1
-            ? "DOOM"
-            : "DOOM II"
+        return campaign == .phase1 ? "DOOM" : "DOOM II"
     }
 }
 
@@ -175,16 +173,12 @@ enum WADValidator {
         let countValue = header.readUInt32(at: 4)
         let offsetValue = header.readUInt32(at: 8)
 
-        guard countValue > 0,
-              countValue <= UInt32(Int.max),
-              offsetValue <= UInt32(Int.max) else {
-            throw WADError.corrupted
-        }
-
-        let count = Int(countValue)
-        let offset = Int(offsetValue)
-
-        guard offset >= 12,
+        // Безопасное преобразование UInt32 -> Int.
+        // UInt32(Int.max) использовать нельзя.
+        guard let count = Int(exactly: countValue),
+              let offset = Int(exactly: offsetValue),
+              count > 0,
+              offset >= 12,
               offset <= size,
               count <= (size - offset) / 16 else {
             throw WADError.corrupted
@@ -205,16 +199,14 @@ enum WADValidator {
         for index in 0..<count {
             let start = index * 16
 
-            let filePosition = Int(
+            let filePositionValue =
                 directory.readUInt32(at: start)
-            )
 
-            let length = Int(
+            let lengthValue =
                 directory.readUInt32(at: start + 4)
-            )
 
-            guard filePosition >= 0,
-                  length >= 0,
+            guard let filePosition = Int(exactly: filePositionValue),
+                  let length = Int(exactly: lengthValue),
                   filePosition <= size,
                   length <= size - filePosition else {
                 throw WADError.corrupted
@@ -230,11 +222,6 @@ enum WADValidator {
             )
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .uppercased()
-
-            guard !name.isEmpty else {
-                names.append("")
-                continue
-            }
 
             names.append(name)
         }
@@ -271,10 +258,7 @@ enum WADValidator {
             throw WADError.noSupportedMaps
         }
 
-        guard validateMap(
-            firstMap,
-            names: names
-        ) else {
+        guard validateMap(firstMap, names: names) else {
             throw WADError.incompleteMap(firstMap)
         }
 
@@ -291,30 +275,22 @@ enum WADValidator {
     private static func isEpisodeMap(_ name: String) -> Bool {
         let chars = Array(name)
 
-        guard chars.count == 4,
-              chars[0] == "E",
-              chars[1].isNumber,
-              chars[2] == "M",
-              chars[3].isNumber else {
-            return false
-        }
-
-        return true
+        return chars.count == 4 &&
+            chars[0] == "E" &&
+            chars[1].isNumber &&
+            chars[2] == "M" &&
+            chars[3].isNumber
     }
 
     private static func isDoom2Map(_ name: String) -> Bool {
         let chars = Array(name)
 
-        guard chars.count == 5,
-              chars[0] == "M",
-              chars[1] == "A",
-              chars[2] == "P",
-              chars[3].isNumber,
-              chars[4].isNumber else {
-            return false
-        }
-
-        return true
+        return chars.count == 5 &&
+            chars[0] == "M" &&
+            chars[1] == "A" &&
+            chars[2] == "P" &&
+            chars[3].isNumber &&
+            chars[4].isNumber
     }
 
     private static func validateMap(
@@ -341,8 +317,7 @@ enum WADValidator {
 private extension Data {
 
     func readUInt32(at offset: Int) -> UInt32 {
-        guard offset >= 0,
-              offset + 4 <= count else {
+        guard offset >= 0, offset + 4 <= count else {
             return 0
         }
 
