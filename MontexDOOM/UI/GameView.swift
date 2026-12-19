@@ -96,7 +96,6 @@ struct GameView: View {
                     Text("WEAPON")
                 }
                 .font(.system(size: 11, weight: .bold, design: .rounded))
-                .tracking(1)
                 .foregroundStyle(.white)
                 .padding(.horizontal, 14)
                 .frame(height: 38)
@@ -117,7 +116,6 @@ struct GameView: View {
                 Text(title)
             }
             .font(.system(size: 11, weight: .bold, design: .rounded))
-            .tracking(1)
             .foregroundStyle(.white)
             .padding(.horizontal, 13)
             .frame(height: 38)
@@ -185,7 +183,6 @@ struct GameView: View {
 
                 Text(title)
                     .font(.system(size: 9, weight: .heavy, design: .rounded))
-                    .tracking(1.5)
             }
             .foregroundStyle(.white.opacity(0.9))
             .frame(width: 65, height: 65)
@@ -212,7 +209,6 @@ struct GameView: View {
 
                         Text("ENGINE LOG")
                             .font(.system(size: 14, weight: .heavy, design: .rounded))
-                            .tracking(2)
                     }
 
                     Spacer()
@@ -327,7 +323,6 @@ struct GameView: View {
                 HStack {
                     Text("GAME SETTINGS")
                         .font(.system(size: 14, weight: .heavy, design: .rounded))
-                        .tracking(2)
 
                     Spacer()
 
@@ -345,7 +340,6 @@ struct GameView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("ЧУВСТВИТЕЛЬНОСТЬ LOOK")
                         .font(.system(size: 10, weight: .bold))
-                        .tracking(1)
                         .foregroundStyle(.white.opacity(0.55))
 
                     Slider(value: $model.lookSensitivity, in: 0.3...2.5)
@@ -359,7 +353,6 @@ struct GameView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("ПРОЗРАЧНОСТЬ КОНТРОЛОВ")
                         .font(.system(size: 10, weight: .bold))
-                        .tracking(1)
                         .foregroundStyle(.white.opacity(0.55))
 
                     Slider(value: $model.controlOpacity, in: 0.25...1)
@@ -374,7 +367,6 @@ struct GameView: View {
                 } label: {
                     Text("ГОТОВО")
                         .font(.system(size: 11, weight: .bold))
-                        .tracking(2)
                         .foregroundStyle(.black)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 13)
