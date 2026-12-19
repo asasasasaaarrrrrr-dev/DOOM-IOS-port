@@ -1,11 +1,12 @@
+
 import SwiftUI
 import UIKit
 
-/// Hold-to-press button that sends key down on touch and key up on release.
+/// Sends key-down immediately on touch and key-up on release.
 struct ActionButton: View {
     let title: String
     let systemImage: String?
-    var size: CGFloat = 64
+    var size: CGFloat = 65
     var tint: Color = .white
     let onPress: (Bool) -> Void
 
@@ -13,31 +14,55 @@ struct ActionButton: View {
     private let haptic = UIImpactFeedbackGenerator(style: .light)
 
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: 7) {
             if let systemImage {
                 Image(systemName: systemImage)
-                    .font(.system(size: size * 0.32, weight: .bold))
+                    .font(.system(size: 22, weight: .medium))
             }
 
             Text(title)
-                .font(.system(size: max(9, size * 0.16), weight: .heavy, design: .rounded))
-                .tracking(1)
+                .font(.system(size: 9, weight: .heavy, design: .rounded))
         }
-        .foregroundStyle(tint)
+        .foregroundStyle(tint.opacity(0.9))
         .frame(width: size, height: size)
-        .background(Circle().fill(tint.opacity(pressed ? 0.45 : 0.14)))
-        .overlay(Circle().stroke(tint.opacity(0.5), lineWidth: 1.5))
-        .scaleEffect(pressed ? 0.92 : 1)
-        .contentShape(Circle())
+        .background {
+            RoundedRectangle(cornerRadius: 22)
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 22)
+                        .fill(Color.white.opacity(0.045))
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: 22)
+                        .stroke(
+                            LinearGradient(
+                                colors: [
+                                    .white.opacity(0.38),
+                                    .white.opacity(0.08),
+                                    .white.opacity(0.2)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 1
+                        )
+                }
+                .shadow(color: .black.opacity(0.25), radius: 12, y: 5)
+        }
+        .scaleEffect(pressed ? 0.94 : 1)
+        .contentShape(RoundedRectangle(cornerRadius: 22))
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { _ in
                     guard !pressed else { return }
+
                     pressed = true
                     haptic.impactOccurred()
                     onPress(true)
                 }
                 .onEnded { _ in
+                    guard pressed else { return }
+
                     pressed = false
                     onPress(false)
                 }
@@ -46,7 +71,7 @@ struct ActionButton: View {
     }
 }
 
-/// Small capsule button for menu/system keys (tap = press + release).
+/// Small capsule button for menu/system keys.
 struct KeyCapsule: View {
     let title: String
     let action: () -> Void
@@ -55,18 +80,20 @@ struct KeyCapsule: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 12, weight: .heavy, design: .rounded))
-                .tracking(1.5)
                 .foregroundStyle(.white)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
-                .background(Capsule().fill(Color.white.opacity(0.12)))
-                .overlay(Capsule().stroke(Color.white.opacity(0.25)))
+                .background(
+                    Capsule().fill(Color.white.opacity(0.12))
+                )
+                .overlay(
+                    Capsule().stroke(Color.white.opacity(0.25))
+                )
         }
         .buttonStyle(PressScaleStyle())
     }
 }
 
-/// Animation when a button is pressed.
 struct PressScaleStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

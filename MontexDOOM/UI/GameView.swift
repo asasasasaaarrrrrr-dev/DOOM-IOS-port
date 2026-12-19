@@ -174,21 +174,14 @@ struct GameView: View {
         icon: String,
         key: MXKey
     ) -> some View {
-        Button {
-            press(key)
-        } label: {
-            VStack(spacing: 7) {
-                Image(systemName: icon)
-                    .font(.system(size: 22, weight: .medium))
-
-                Text(title)
-                    .font(.system(size: 9, weight: .heavy, design: .rounded))
-            }
-            .foregroundStyle(.white.opacity(0.9))
-            .frame(width: 65, height: 65)
-            .glassBackground(cornerRadius: 22)
+        ActionButton(
+            title: title,
+            systemImage: icon,
+            size: 65,
+            tint: .white
+        ) { pressed in
+            model.key(key, pressed: pressed)
         }
-        .buttonStyle(.plain)
     }
 
     // MARK: - Logs
