@@ -1,3 +1,4 @@
+```swift
 import SwiftUI
 import UIKit
 
@@ -15,9 +16,13 @@ struct ActionButton: View {
     var body: some View {
         VStack(spacing: 2) {
             if let systemImage {
-                Image(systemName: systemImage).font(.system(size: size * 0.32, weight: .bold))
+                Image(systemName: systemImage)
+                    .font(.system(size: size * 0.32, weight: .bold))
             }
-            Text(title).font(.system(size: max(9, size * 0.16), weight: .heavy, design: .rounded)).tracking(1)
+
+            Text(title)
+                .font(.system(size: max(9, size * 0.16), weight: .heavy, design: .rounded))
+                .tracking(1)
         }
         .foregroundStyle(tint)
         .frame(width: size, height: size)
@@ -53,10 +58,22 @@ struct KeyCapsule: View {
                 .font(.system(size: 12, weight: .heavy, design: .rounded))
                 .tracking(1.5)
                 .foregroundStyle(.white)
-                .padding(.horizontal, 12).padding(.vertical, 7)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
                 .background(Capsule().fill(Color.white.opacity(0.12)))
                 .overlay(Capsule().stroke(Color.white.opacity(0.25)))
         }
         .buttonStyle(PressScaleStyle())
     }
 }
+
+/// Animation when a button is pressed.
+struct PressScaleStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.94 : 1.0)
+            .opacity(configuration.isPressed ? 0.82 : 1.0)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+```
