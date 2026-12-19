@@ -95,32 +95,13 @@ struct MainMenuView: View {
             Spacer()
 
             VStack(spacing: 18) {
-                // Обложка игры из Resources/imageDOOM.jpg
-                Image("imageDOOM")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 116, height: 116)
-                    .clipShape(
-                        RoundedRectangle(
-                            cornerRadius: 28,
-                            style: .continuous
-                        )
-                    )
-                    .overlay {
-                        RoundedRectangle(
-                            cornerRadius: 28,
-                            style: .continuous
-                        )
-                        .stroke(Color.white.opacity(0.16), lineWidth: 1)
-                    }
-
                 VStack(spacing: 4) {
                     Text("MONTEX")
                         .font(.system(size: 12, weight: .bold, design: .monospaced))
                         .foregroundColor(Theme.secondary)
 
                     Text("DOOM")
-                        .font(.system(size: 48, weight: .black, design: .rounded))
+                        .font(.system(size: 68, weight: .black, design: .rounded))
                         .foregroundColor(.white)
 
                     Text("DOOM ENGINE FOR iOS")
