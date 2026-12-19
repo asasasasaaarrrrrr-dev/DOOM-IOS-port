@@ -13,9 +13,6 @@ enum Theme {
     static let stroke = Color(red: 0.36, green: 0.22, blue: 0.17)
     static let gold = Color(red: 1.0, green: 0.68, blue: 0.25)
 
-    // Если PressStart2P-Regular.ttf добавлен в Resources,
-    // будет использоваться настоящий пиксельный шрифт.
-    // Иначе используется системный моноширинный шрифт.
     static func pixelFont(_ size: CGFloat) -> Font {
         if let font = UIFont(name: "PressStart2P-Regular", size: size) {
             return Font(font)
@@ -154,7 +151,6 @@ struct MainMenuView: View {
             )
             .ignoresSafeArea()
 
-            // Пиксельные декоративные блоки.
             VStack {
                 HStack {
                     pixelBlock(width: 38, height: 8)
@@ -454,7 +450,7 @@ struct MainMenuView: View {
                     height: visibleWADRows * wadRowHeight +
                     (visibleWADRows - 1) * wadRowSpacing
                 )
-                .scrollIndicators(.hidden)
+                // scrollIndicators(.hidden) удалён для совместимости с iOS 15.
                 .onChange(of: selectedWADIndex) { newIndex in
                     guard model.availableWADs.indices.contains(newIndex) else {
                         return
@@ -503,7 +499,6 @@ struct MainMenuView: View {
             }
         } label: {
             HStack(spacing: 10) {
-                // Череп указывает выбранный WAD.
                 Image(systemName: "skull.fill")
                     .font(.system(size: 25, weight: .black))
                     .foregroundStyle(
