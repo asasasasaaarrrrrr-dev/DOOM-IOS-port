@@ -1,4 +1,3 @@
-```swift
 import SwiftUI
 import UIKit
 
@@ -76,4 +75,3 @@ struct PressScaleStyle: ButtonStyle {
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
-```
