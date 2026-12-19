@@ -26,6 +26,7 @@ struct GameView: View {
     @EnvironmentObject private var model: EngineModel
 
     @State private var showSettings = false
+    @State private var showLogs = false
 
     var body: some View {
         GeometryReader { geo in
@@ -38,17 +39,11 @@ struct GameView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                HStack {
-                    leftControls
-                    Spacer(minLength: 10)
-                    rightControls
-                }
-                .padding(.horizontal, 24)
-                .padding(.vertical, 20)
-                .opacity(model.controlOpacity)
+                controls
+                    .opacity(model.controlOpacity)
 
                 VStack {
-                    topControls
+                    topBar
                     Spacer()
                 }
                 .padding(.horizontal, 20)
@@ -56,178 +51,283 @@ struct GameView: View {
 
                 if showSettings {
                     settingsOverlay
+                        .zIndex(10)
+                }
+
+                if showLogs {
+                    logsOverlay
+                        .zIndex(20)
                 }
             }
             .statusBarHidden(true)
         }
     }
 
-    private var topControls: some View {
+    // MARK: - Top bar
+
+    private var topBar: some View {
         HStack(spacing: 9) {
-            Button {
+            topButton("MENU", icon: "pause.fill") {
                 model.returnToMenu()
-            } label: {
-                Image(systemName: "pause.fill")
-                    .font(.system(size: 14, weight: .bold))
-                    .frame(width: 42, height: 34)
-                    .background(controlBackground)
-                    .overlay(Capsule().stroke(controlBorder, lineWidth: 1))
             }
 
-            shoulderButton("L", key: .no)
-            shoulderButton("ZL", key: .yes)
+            topButton("LOG", icon: "terminal") {
+                showLogs = true
+            }
 
             Spacer()
 
             if model.showFPS {
                 Text("\(model.fps) FPS")
                     .font(.system(size: 12, weight: .bold, design: .monospaced))
-                    .foregroundColor(.white)
+                    .foregroundStyle(.white.opacity(0.85))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .glassBackground()
             }
 
             Spacer()
 
-            shoulderButton("ZR", key: .map)
-            shoulderButton("R", key: .enter)
-        }
-        .foregroundColor(.white)
-    }
-
-    private var leftControls: some View {
-        VStack(spacing: 24) {
-            VirtualStick(label: "") {
-                model.setMove($0)
+            Button {
+                press(.nextWeapon)
+            } label: {
+                HStack(spacing: 7) {
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                    Text("WEAPON")
+                }
+                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .tracking(1)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 14)
+                .frame(height: 38)
+                .glassBackground()
             }
-            .frame(width: 112, height: 112)
-
-            dPad
+            .buttonStyle(.plain)
         }
-        .frame(width: 130)
     }
 
-    private var dPad: some View {
-        VStack(spacing: 3) {
-            dpadButton("chevron.up", vector: CGPoint(x: 0, y: -1))
-
-            HStack(spacing: 3) {
-                dpadButton("chevron.left", vector: CGPoint(x: -1, y: 0))
-
-                RoundedRectangle(cornerRadius: 7)
-                    .fill(Color.white.opacity(0.08))
-                    .frame(width: 34, height: 34)
-
-                dpadButton("chevron.right", vector: CGPoint(x: 1, y: 0))
+    private func topButton(
+        _ title: String,
+        icon: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 7) {
+                Image(systemName: icon)
+                Text(title)
             }
-
-            dpadButton("chevron.down", vector: CGPoint(x: 0, y: 1))
+            .font(.system(size: 11, weight: .bold, design: .rounded))
+            .tracking(1)
+            .foregroundStyle(.white)
+            .padding(.horizontal, 13)
+            .frame(height: 38)
+            .glassBackground()
         }
+        .buttonStyle(.plain)
     }
 
-    private func dpadButton(
-        _ symbol: String,
-        vector: CGPoint
+    // MARK: - Controls
+
+    private var controls: some View {
+        GeometryReader { geo in
+            ZStack {
+                VirtualStick(label: "MOVE") {
+                    model.setMove($0)
+                }
+                .frame(width: 150, height: 150)
+                .position(
+                    x: 100,
+                    y: geo.size.height - 105
+                )
+
+                VirtualStick(label: "LOOK") {
+                    model.setLook($0)
+                }
+                .frame(width: 150, height: 150)
+                .position(
+                    x: geo.size.width - 100,
+                    y: geo.size.height - 105
+                )
+
+                HStack(spacing: 14) {
+                    actionButton(
+                        "USE",
+                        icon: "hand.raised.fill",
+                        key: .use
+                    )
+
+                    actionButton(
+                        "FIRE",
+                        icon: "scope",
+                        key: .fire
+                    )
+                }
+                .position(
+                    x: geo.size.width - 115,
+                    y: geo.size.height - 235
+                )
+            }
+        }
+        .ignoresSafeArea()
+    }
+
+    private func actionButton(
+        _ title: String,
+        icon: String,
+        key: MXKey
     ) -> some View {
         Button {
-            model.setMove(vector)
-
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-                model.setMove(.zero)
-            }
-        } label: {
-            Image(systemName: symbol)
-                .font(.system(size: 14, weight: .bold))
-                .foregroundColor(.white.opacity(0.85))
-                .frame(width: 36, height: 36)
-                .background(controlBackground)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(controlBorder, lineWidth: 1)
-                )
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var rightControls: some View {
-        VStack(spacing: 22) {
-            HStack(spacing: 10) {
-                shoulderButtonPlaceholder("−")
-
-                Button {
-                    showSettings.toggle()
-                } label: {
-                    Image(systemName: "gearshape")
-                        .font(.system(size: 14, weight: .medium))
-                        .frame(width: 36, height: 36)
-                        .background(controlBackground)
-                        .overlay(Circle().stroke(controlBorder, lineWidth: 1))
-                }
-
-                shoulderButton("+", key: .nextWeapon)
-            }
-
-            VStack(spacing: 5) {
-                HStack(spacing: 28) {
-                    gameButton("Y", key: .yes)
-                    gameButton("X", key: .nextWeapon)
-                }
-
-                HStack(spacing: 28) {
-                    gameButton("B", key: .use)
-                    gameButton("A", key: .fire)
-                }
-            }
-        }
-        .foregroundColor(.white)
-    }
-
-    private func shoulderButtonPlaceholder(_ title: String) -> some View {
-        Text(title)
-            .font(.system(size: 12, weight: .bold, design: .monospaced))
-            .foregroundColor(.white.opacity(0.45))
-            .frame(minWidth: 34, minHeight: 34)
-            .padding(.horizontal, 3)
-            .background(controlBackground)
-            .overlay(Capsule().stroke(controlBorder.opacity(0.5), lineWidth: 1))
-    }
-
-    private func gameButton(_ title: String, key: MXKey) -> some View {
-        Button {
             press(key)
         } label: {
-            Text(title)
-                .font(.system(size: 16, weight: .semibold, design: .rounded))
-                .foregroundColor(.white.opacity(0.9))
-                .frame(width: 52, height: 52)
-                .background(controlBackground)
-                .overlay(Circle().stroke(controlBorder, lineWidth: 1.2))
+            VStack(spacing: 7) {
+                Image(systemName: icon)
+                    .font(.system(size: 22, weight: .medium))
+
+                Text(title)
+                    .font(.system(size: 9, weight: .heavy, design: .rounded))
+                    .tracking(1.5)
+            }
+            .foregroundStyle(.white.opacity(0.9))
+            .frame(width: 65, height: 65)
+            .glassBackground(cornerRadius: 22)
         }
         .buttonStyle(.plain)
     }
 
-    private func shoulderButton(_ title: String, key: MXKey) -> some View {
-        Button {
-            press(key)
-        } label: {
-            Text(title)
-                .font(.system(size: 12, weight: .bold, design: .monospaced))
-                .foregroundColor(.white.opacity(0.85))
-                .frame(minWidth: 34, minHeight: 34)
-                .padding(.horizontal, 3)
-                .background(controlBackground)
-                .overlay(Capsule().stroke(controlBorder, lineWidth: 1))
+    // MARK: - Logs
+
+    private var logsOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.72)
+                .ignoresSafeArea()
+                .onTapGesture {
+                    showLogs = false
+                }
+
+            VStack(spacing: 0) {
+                HStack {
+                    HStack(spacing: 9) {
+                        Image(systemName: "terminal.fill")
+                            .foregroundStyle(.white.opacity(0.8))
+
+                        Text("ENGINE LOG")
+                            .font(.system(size: 14, weight: .heavy, design: .rounded))
+                            .tracking(2)
+                    }
+
+                    Spacer()
+
+                    Text("\(model.logs.count) RECORDS")
+                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.4))
+
+                    Button {
+                        showLogs = false
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 30, height: 30)
+                            .background(Color.white.opacity(0.09), in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(16)
+
+                Rectangle()
+                    .fill(Color.white.opacity(0.12))
+                    .frame(height: 1)
+
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 9) {
+                            ForEach(model.logs) { log in
+                                HStack(alignment: .top, spacing: 10) {
+                                    Text(log.time, format: .dateTime.hour().minute().second())
+                                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                                        .foregroundStyle(.white.opacity(0.35))
+                                        .fixedSize()
+
+                                    RoundedRectangle(cornerRadius: 2)
+                                        .fill(log.isError ? Color.red : Color.white.opacity(0.3))
+                                        .frame(width: 3)
+
+                                    Text(log.text)
+                                        .font(.system(size: 11, weight: .medium, design: .monospaced))
+                                        .foregroundStyle(
+                                            log.isError
+                                            ? Color.red.opacity(0.95)
+                                            : Color.white.opacity(0.82)
+                                        )
+                                        .textSelection(.enabled)
+
+                                    Spacer(minLength: 0)
+                                }
+                                .fixedSize(horizontal: false, vertical: true)
+                                .id(log.id)
+                            }
+                        }
+                        .padding(14)
+                    }
+                    .onChange(of: model.logs.count) { _ in
+                        guard let last = model.logs.last else { return }
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            proxy.scrollTo(last.id, anchor: .bottom)
+                        }
+                    }
+                    .onAppear {
+                        if let last = model.logs.last {
+                            proxy.scrollTo(last.id, anchor: .bottom)
+                        }
+                    }
+                }
+
+                Rectangle()
+                    .fill(Color.white.opacity(0.12))
+                    .frame(height: 1)
+
+                HStack {
+                    Circle()
+                        .fill(model.state == .error ? Color.red : Color.green)
+                        .frame(width: 7, height: 7)
+
+                    Text(model.statusText)
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.55))
+
+                    Spacer()
+
+                    Text("MONТEX DOOM")
+                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.25))
+                }
+                .padding(14)
+            }
+            .frame(maxWidth: 620)
+            .frame(maxHeight: 440)
+            .background(.ultraThinMaterial)
+            .background(Color.black.opacity(0.65))
+            .clipShape(RoundedRectangle(cornerRadius: 22))
+            .overlay {
+                RoundedRectangle(cornerRadius: 22)
+                    .stroke(Color.white.opacity(0.18), lineWidth: 1)
+            }
+            .padding(24)
         }
-        .buttonStyle(.plain)
     }
+
+    // MARK: - Settings
 
     private var settingsOverlay: some View {
         ZStack {
             Color.black.opacity(0.72)
                 .ignoresSafeArea()
 
-            VStack(spacing: 18) {
+            VStack(spacing: 20) {
                 HStack {
-                    Text("ИГРОВЫЕ НАСТРОЙКИ")
-                        .font(.system(size: 13, weight: .bold))
+                    Text("GAME SETTINGS")
+                        .font(.system(size: 14, weight: .heavy, design: .rounded))
+                        .tracking(2)
 
                     Spacer()
 
@@ -235,54 +335,68 @@ struct GameView: View {
                         showSettings = false
                     } label: {
                         Image(systemName: "xmark")
+                            .foregroundStyle(.white)
                     }
                 }
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Toggle("Показывать FPS", isOn: $model.showFPS)
-                        .tint(Theme.accent)
+                Toggle("Показывать FPS", isOn: $model.showFPS)
+                    .tint(.white)
 
-                    Text("ЧУВСТВИТЕЛЬНОСТЬ ОБЗОРА")
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("ЧУВСТВИТЕЛЬНОСТЬ LOOK")
                         .font(.system(size: 10, weight: .bold))
+                        .tracking(1)
+                        .foregroundStyle(.white.opacity(0.55))
 
                     Slider(value: $model.lookSensitivity, in: 0.3...2.5)
-                        .tint(Theme.accent)
+                        .tint(.white)
 
-                    Text("ПРОЗРАЧНОСТЬ КНОПОК")
+                    Text(String(format: "%.1f", model.lookSensitivity))
+                        .font(.system(size: 11, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.55))
+                }
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("ПРОЗРАЧНОСТЬ КОНТРОЛОВ")
                         .font(.system(size: 10, weight: .bold))
+                        .tracking(1)
+                        .foregroundStyle(.white.opacity(0.55))
 
                     Slider(value: $model.controlOpacity, in: 0.25...1)
-                        .tint(Theme.accent)
+                        .tint(.white)
                 }
 
-                Button("ГОТОВО") {
+                Toggle("Автопауза", isOn: $model.autoPause)
+                    .tint(.white)
+
+                Button {
                     showSettings = false
+                } label: {
+                    Text("ГОТОВО")
+                        .font(.system(size: 11, weight: .bold))
+                        .tracking(2)
+                        .foregroundStyle(.black)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(Color.white, in: Capsule())
                 }
-                .font(.system(size: 12, weight: .bold))
-                .foregroundColor(.white)
-                .padding(.horizontal, 28)
-                .padding(.vertical, 12)
-                .background(Theme.accent)
-                .cornerRadius(7)
+                .buttonStyle(.plain)
             }
             .padding(22)
-            .frame(maxWidth: 340)
-            .background(Color(red: 0.08, green: 0.08, blue: 0.09))
-            .cornerRadius(12)
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.white.opacity(0.16), lineWidth: 1)
-            )
+            .frame(maxWidth: 360)
+            .foregroundStyle(.white)
+            .background(.ultraThinMaterial)
+            .background(Color.black.opacity(0.6))
+            .clipShape(RoundedRectangle(cornerRadius: 22))
+            .overlay {
+                RoundedRectangle(cornerRadius: 22)
+                    .stroke(Color.white.opacity(0.18), lineWidth: 1)
+            }
+            .padding(24)
         }
     }
 
-    private var controlBackground: Color {
-        Color.white.opacity(0.09)
-    }
-
-    private var controlBorder: Color {
-        Color.white.opacity(0.34)
-    }
+    // MARK: - Helpers
 
     private func press(_ key: MXKey) {
         model.key(key, pressed: true)
@@ -290,5 +404,40 @@ struct GameView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.09) {
             model.key(key, pressed: false)
         }
+    }
+}
+
+private struct GlassBackground: View {
+    var cornerRadius: CGFloat = 18
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: cornerRadius)
+            .fill(.ultraThinMaterial)
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .fill(Color.white.opacity(0.045))
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .stroke(
+                        LinearGradient(
+                            colors: [
+                                .white.opacity(0.38),
+                                .white.opacity(0.08),
+                                .white.opacity(0.2)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
+            }
+            .shadow(color: .black.opacity(0.25), radius: 12, y: 5)
+    }
+}
+
+private extension View {
+    func glassBackground(cornerRadius: CGFloat = 18) -> some View {
+        background(GlassBackground(cornerRadius: cornerRadius))
     }
 }
