@@ -1,9 +1,11 @@
+
 // Montex DOOM — doomgeneric platform layer for iOS.
 // Runs the engine on a dedicated thread and exchanges input/video with the UI thread.
 
 #include <pthread.h>
 #include <setjmp.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
@@ -25,7 +27,7 @@ static char g_iwad[1024];
 static int  g_paused;
 static jmp_buf g_exitJump;
 
-// ---------- timing (paused time is excluded so the game does not fast-forward) ----------
+// ---------- timing ----------
 static uint64_t g_pausedTotalMs, g_pauseStartMs;
 
 static uint64_t MonotonicMs(void)
@@ -37,18 +39,46 @@ static uint64_t MonotonicMs(void)
 
 // ---------- input ----------
 #define KEYQ 64
-static struct { unsigned char key; unsigned char pressed; } g_keys[KEYQ];
+
+#define MX_KEY_FIRE 0xA3
+#define MX_KEY_USE  0xA2
+
+static struct {
+    unsigned char key;
+    unsigned char pressed;
+} g_keys[KEYQ];
+
 static int g_keyHead, g_keyTail;
 static float g_moveX, g_moveY, g_lookX;
-static int g_menuDir; // last stick direction while menu is active
+static int g_menuDir;
 
 static void PushKeyLocked(unsigned char key, int pressed)
 {
     int next = (g_keyHead + 1) % KEYQ;
-    if (next == g_keyTail) return; // queue full: drop
+
+    if (next == g_keyTail) {
+        return;
+    }
+
     g_keys[g_keyHead].key = key;
     g_keys[g_keyHead].pressed = (unsigned char)(pressed != 0);
     g_keyHead = next;
+}
+
+// Translate Montex virtual-button codes into the actual
+// keys configured by the DOOM engine.
+static unsigned char TranslateKey(unsigned char key)
+{
+    switch (key) {
+        case MX_KEY_FIRE:
+            return (unsigned char)key_fire;
+
+        case MX_KEY_USE:
+            return (unsigned char)key_use;
+
+        default:
+            return key;
+    }
 }
 
 // ---------- video ----------
@@ -59,26 +89,46 @@ static uint32_t g_frameSeq;
 
 void DG_Init(void)
 {
-    // Weapon cycling for the WPN button (unbound in vanilla defaults).
+    // Weapon cycling for the WPN button.
     key_nextweapon = KEY_INS;
-    g_frame = calloc(DOOMGENERIC_RESX * DOOMGENERIC_RESY, sizeof(uint32_t));
-    printf("Montex: video %dx%d XRGB8888\n", DOOMGENERIC_RESX, DOOMGENERIC_RESY);
+
+    g_frame = calloc(
+        DOOMGENERIC_RESX * DOOMGENERIC_RESY,
+        sizeof(uint32_t)
+    );
+
+    printf(
+        "Montex: video %dx%d XRGB8888\n",
+        DOOMGENERIC_RESX,
+        DOOMGENERIC_RESY
+    );
 }
 
 void DG_DrawFrame(void)
 {
     pthread_mutex_lock(&g_lock);
-    memcpy(g_frame, DG_ScreenBuffer, DOOMGENERIC_RESX * DOOMGENERIC_RESY * sizeof(uint32_t));
+
+    memcpy(
+        g_frame,
+        DG_ScreenBuffer,
+        DOOMGENERIC_RESX * DOOMGENERIC_RESY * sizeof(uint32_t)
+    );
+
     g_frameSeq++;
-    // Pause point: the engine thread sleeps here while the app is paused.
+
     if (g_paused)
     {
         g_state = MX_STATE_PAUSED;
         g_pauseStartMs = MonotonicMs();
-        while (g_paused) pthread_cond_wait(&g_pauseCond, &g_lock);
+
+        while (g_paused) {
+            pthread_cond_wait(&g_pauseCond, &g_lock);
+        }
+
         g_pausedTotalMs += MonotonicMs() - g_pauseStartMs;
         g_state = MX_STATE_RUNNING;
     }
+
     pthread_mutex_unlock(&g_lock);
 }
 
@@ -92,72 +142,108 @@ uint32_t DG_GetTicksMs(void)
     return (uint32_t)(MonotonicMs() - g_pausedTotalMs);
 }
 
-// Posts analog stick state as joystick (move/strafe) and mouse (turn) events.
+// Posts analog stick state as joystick and mouse events.
 static void PostAnalogEvents(void)
 {
     float mx, my, lx;
     int menu = menuactive;
+
     pthread_mutex_lock(&g_lock);
-    mx = g_moveX; my = g_moveY; lx = g_lookX;
+    mx = g_moveX;
+    my = g_moveY;
+    lx = g_lookX;
     pthread_mutex_unlock(&g_lock);
 
     if (menu)
     {
-        // In menus the move stick acts as arrow keys (edge-triggered).
         int dir = 0;
-        if (my < -0.6f) dir = KEY_UPARROW;
-        else if (my > 0.6f) dir = KEY_DOWNARROW;
-        else if (mx < -0.6f) dir = KEY_LEFTARROW;
-        else if (mx > 0.6f) dir = KEY_RIGHTARROW;
+
+        if (my < -0.6f) {
+            dir = KEY_UPARROW;
+        }
+        else if (my > 0.6f) {
+            dir = KEY_DOWNARROW;
+        }
+        else if (mx < -0.6f) {
+            dir = KEY_LEFTARROW;
+        }
+        else if (mx > 0.6f) {
+            dir = KEY_RIGHTARROW;
+        }
+
         if (dir != g_menuDir)
         {
             pthread_mutex_lock(&g_lock);
-            if (g_menuDir) PushKeyLocked((unsigned char)g_menuDir, 0);
-            if (dir) PushKeyLocked((unsigned char)dir, 1);
+
+            if (g_menuDir) {
+                PushKeyLocked((unsigned char)g_menuDir, 0);
+            }
+
+            if (dir) {
+                PushKeyLocked((unsigned char)dir, 1);
+            }
+
             pthread_mutex_unlock(&g_lock);
+
             g_menuDir = dir;
         }
+
         return;
     }
+
     if (g_menuDir)
     {
         pthread_mutex_lock(&g_lock);
         PushKeyLocked((unsigned char)g_menuDir, 0);
         pthread_mutex_unlock(&g_lock);
+
         g_menuDir = 0;
     }
 
     event_t ev;
+
     float mag = mx * mx + my * my;
+
     ev.type = ev_joystick;
-    ev.data1 = (mag > 0.72f) ? (1 << joybspeed) : 0;          // run when pushed far
-    ev.data2 = 0;                                              // turning goes through ev_mouse
-    ev.data3 = (my < -0.25f) ? -1 : (my > 0.25f ? 1 : 0);      // forward / back
-    ev.data4 = (mx < -0.25f) ? -1 : (mx > 0.25f ? 1 : 0);      // strafe
+    ev.data1 = (mag > 0.72f) ? (1 << joybspeed) : 0;
+    ev.data2 = 0;
+    ev.data3 = (my < -0.25f) ? -1 : (my > 0.25f ? 1 : 0);
+    ev.data4 = (mx < -0.25f) ? -1 : (mx > 0.25f ? 1 : 0);
+
     D_PostEvent(&ev);
 
     ev.type = ev_mouse;
     ev.data1 = 0;
-    // Up to ~200 degrees/sec at full deflection (1 unit = 8/65536 of a turn per tic).
     ev.data2 = (int)(lx * 130.0f);
     ev.data3 = 0;
     ev.data4 = 0;
+
     D_PostEvent(&ev);
 }
 
 int DG_GetKey(int *pressed, unsigned char *doomKey)
 {
     int have = 0;
+
     pthread_mutex_lock(&g_lock);
+
     if (g_keyTail != g_keyHead)
     {
         *pressed = g_keys[g_keyTail].pressed;
-        *doomKey = g_keys[g_keyTail].key;
+
+        // Convert Montex USE/FIRE codes to DOOM's configured keys.
+        *doomKey = TranslateKey(g_keys[g_keyTail].key);
+
         g_keyTail = (g_keyTail + 1) % KEYQ;
         have = 1;
     }
+
     pthread_mutex_unlock(&g_lock);
-    if (!have) PostAnalogEvents(); // end of this input batch
+
+    if (!have) {
+        PostAnalogEvents();
+    }
+
     return have;
 }
 
@@ -170,8 +256,15 @@ void DG_SetWindowTitle(const char *title)
 
 void DG_PlatformFatal(const char *message)
 {
-    snprintf(g_error, sizeof(g_error), "%s", message ? message : "unknown error");
+    snprintf(
+        g_error,
+        sizeof(g_error),
+        "%s",
+        message ? message : "unknown error"
+    );
+
     fprintf(stderr, "Montex: FATAL %s\n", g_error);
+
     g_state = MX_STATE_ERROR;
     longjmp(g_exitJump, 2);
 }
@@ -179,7 +272,11 @@ void DG_PlatformFatal(const char *message)
 void DG_PlatformQuit(void)
 {
     printf("Montex: engine quit requested from menu\n");
-    if (g_state != MX_STATE_ERROR) g_state = MX_STATE_STOPPED;
+
+    if (g_state != MX_STATE_ERROR) {
+        g_state = MX_STATE_STOPPED;
+    }
+
     longjmp(g_exitJump, 1);
 }
 
@@ -188,88 +285,169 @@ void DG_PlatformQuit(void)
 static void *EngineThread(void *arg)
 {
     (void)arg;
-    static char *argv[] = { "montexdoom", "-iwad", g_iwad, NULL };
+
+    static char *argv[] = {
+        "montexdoom",
+        "-iwad",
+        g_iwad,
+        NULL
+    };
+
     if (setjmp(g_exitJump) == 0)
     {
-        printf("Montex: starting doomgeneric, IWAD=%s\n", g_iwad);
+        printf(
+            "Montex: starting doomgeneric, IWAD=%s\n",
+            g_iwad
+        );
+
         doomgeneric_Create(3, argv);
+
         g_state = MX_STATE_RUNNING;
+
         printf("Montex: main loop running\n");
-        for (;;) doomgeneric_Tick();
+
+        for (;;) {
+            doomgeneric_Tick();
+        }
     }
+
     fflush(stdout);
+
     return NULL;
 }
 
 int MX_Start(const char *iwadPath, const char *dataDir)
 {
-    if (g_state != MX_STATE_IDLE) return 0;
+    if (g_state != MX_STATE_IDLE) {
+        return 0;
+    }
+
     snprintf(g_iwad, sizeof(g_iwad), "%s", iwadPath);
-    if (dataDir && chdir(dataDir) != 0)
+
+    if (dataDir && chdir(dataDir) != 0) {
         fprintf(stderr, "Montex: chdir(%s) failed\n", dataDir);
+    }
+
     g_state = MX_STATE_STARTING;
 
     pthread_attr_t attr;
     pthread_t thread;
+
     pthread_attr_init(&attr);
     pthread_attr_setstacksize(&attr, 8 * 1024 * 1024);
     pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
-    int rc = pthread_create(&thread, &attr, EngineThread, NULL);
+
+    int rc = pthread_create(
+        &thread,
+        &attr,
+        EngineThread,
+        NULL
+    );
+
     pthread_attr_destroy(&attr);
+
     if (rc != 0)
     {
-        snprintf(g_error, sizeof(g_error), "pthread_create failed (%d)", rc);
+        snprintf(
+            g_error,
+            sizeof(g_error),
+            "pthread_create failed (%d)",
+            rc
+        );
+
         g_state = MX_STATE_ERROR;
+
         return 0;
     }
+
     return 1;
 }
 
-MXEngineState MX_GetState(void) { return g_state; }
-const char *MX_LastError(void) { return g_error; }
-int MX_MenuActive(void) { return menuactive ? 1 : 0; }
-int MX_FrameWidth(void) { return DOOMGENERIC_RESX; }
-int MX_FrameHeight(void) { return DOOMGENERIC_RESY; }
+MXEngineState MX_GetState(void)
+{
+    return g_state;
+}
+
+const char *MX_LastError(void)
+{
+    return g_error;
+}
+
+int MX_MenuActive(void)
+{
+    return menuactive ? 1 : 0;
+}
+
+int MX_FrameWidth(void)
+{
+    return DOOMGENERIC_RESX;
+}
+
+int MX_FrameHeight(void)
+{
+    return DOOMGENERIC_RESY;
+}
 
 void MX_SetPaused(int paused)
 {
     pthread_mutex_lock(&g_lock);
+
     g_paused = paused;
-    if (!paused) pthread_cond_broadcast(&g_pauseCond);
+
+    if (!paused) {
+        pthread_cond_broadcast(&g_pauseCond);
+    }
+
     pthread_mutex_unlock(&g_lock);
 }
 
 void MX_SetMove(float x, float y)
 {
     pthread_mutex_lock(&g_lock);
-    g_moveX = x; g_moveY = y;
+
+    g_moveX = x;
+    g_moveY = y;
+
     pthread_mutex_unlock(&g_lock);
 }
 
 void MX_SetLook(float x)
 {
     pthread_mutex_lock(&g_lock);
+
     g_lookX = x;
+
     pthread_mutex_unlock(&g_lock);
 }
 
 void MX_Key(unsigned char doomKey, int pressed)
 {
     pthread_mutex_lock(&g_lock);
+
     PushKeyLocked(doomKey, pressed);
+
     pthread_mutex_unlock(&g_lock);
 }
 
 int MX_CopyFrame(uint32_t *dst, uint32_t *seq)
 {
     int copied = 0;
+
     pthread_mutex_lock(&g_lock);
+
     if (g_frame && g_frameSeq != *seq)
     {
-        memcpy(dst, g_frame, DOOMGENERIC_RESX * DOOMGENERIC_RESY * sizeof(uint32_t));
+        memcpy(
+            dst,
+            g_frame,
+            DOOMGENERIC_RESX * DOOMGENERIC_RESY * sizeof(uint32_t)
+        );
+
         *seq = g_frameSeq;
         copied = 1;
     }
+
     pthread_mutex_unlock(&g_lock);
+
     return copied;
 }
