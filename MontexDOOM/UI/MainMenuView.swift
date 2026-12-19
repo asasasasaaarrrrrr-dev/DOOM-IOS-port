@@ -127,17 +127,17 @@ struct MainMenuView: View {
                 VStack(spacing: 4) {
                     Text("MONTEX")
                         .font(.system(size: 12, weight: .bold, design: .monospaced))
-                        .tracking(5)
+                        .kerning(5)
                         .foregroundColor(Theme.secondary)
 
                     Text("DOOM")
                         .font(.system(size: 48, weight: .black, design: .rounded))
-                        .tracking(-2)
+                        .kerning(-2)
                         .foregroundColor(.white)
 
                     Text("DOOM ENGINE FOR iOS")
                         .font(.system(size: 9, weight: .medium, design: .monospaced))
-                        .tracking(2)
+                        .kerning(2)
                         .foregroundColor(Theme.secondary)
                 }
 
@@ -150,7 +150,7 @@ struct MainMenuView: View {
 
                         Text("PLAY")
                             .font(.system(size: 14, weight: .bold))
-                            .tracking(2)
+                            .kerning(2)
 
                         Spacer()
 
@@ -189,7 +189,7 @@ struct MainMenuView: View {
                 Text("MONTEX")
             }
             .font(.system(size: 9, weight: .medium, design: .monospaced))
-            .tracking(1)
+            .kerning(1)
             .foregroundColor(Color.white.opacity(0.28))
             .padding(.horizontal, 26)
             .padding(.bottom, 20)
@@ -228,7 +228,7 @@ struct MainMenuView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text("PREFERENCES")
                             .font(.system(size: 9, weight: .bold, design: .monospaced))
-                            .tracking(2)
+                            .kerning(2)
                             .foregroundColor(Theme.secondary)
 
                         Text("Настройки")
@@ -248,7 +248,7 @@ struct MainMenuView: View {
                 VStack(alignment: .leading, spacing: 15) {
                     Text("ИНТЕРФЕЙС")
                         .font(.system(size: 10, weight: .bold, design: .monospaced))
-                        .tracking(1.5)
+                        .kerning(1.5)
                         .foregroundColor(Theme.secondary)
 
                     settingToggle(
@@ -269,7 +269,7 @@ struct MainMenuView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("УПРАВЛЕНИЕ")
                         .font(.system(size: 10, weight: .bold, design: .monospaced))
-                        .tracking(1.5)
+                        .kerning(1.5)
                         .foregroundColor(Theme.secondary)
 
                     VStack(alignment: .leading, spacing: 9) {
@@ -308,7 +308,7 @@ struct MainMenuView: View {
                 VStack(alignment: .leading, spacing: 9) {
                     Text("ENGINE STATUS")
                         .font(.system(size: 9, weight: .bold, design: .monospaced))
-                        .tracking(1.5)
+                        .kerning(1.5)
                         .foregroundColor(Theme.secondary)
 
                     HStack(spacing: 9) {
@@ -398,7 +398,7 @@ struct MainMenuView: View {
                         Text("НАЗАД")
                     }
                     .font(.system(size: 11, weight: .bold))
-                    .tracking(1)
+                    .kerning(1)
                     .foregroundColor(.white.opacity(0.7))
                     .padding(.vertical, 12)
                     .padding(.horizontal, 15)
@@ -412,7 +412,7 @@ struct MainMenuView: View {
 
                 Text("SELECT GAME")
                     .font(.system(size: 10, weight: .bold, design: .monospaced))
-                    .tracking(2)
+                    .kerning(2)
                     .foregroundColor(Theme.secondary)
             }
             .padding(.horizontal, 24)
@@ -427,7 +427,7 @@ struct MainMenuView: View {
 
                 Text("ВЫБЕРИ WAD-ФАЙЛ")
                     .font(.system(size: 10, weight: .medium, design: .monospaced))
-                    .tracking(2)
+                    .kerning(2)
                     .foregroundColor(Theme.secondary)
             }
             .padding(.bottom, 25)
@@ -529,7 +529,7 @@ struct MainMenuView: View {
                 Text("ИМПОРТИРОВАТЬ WAD")
             }
             .font(.system(size: 11, weight: .bold))
-            .tracking(1)
+            .kerning(1)
             .foregroundColor(.white.opacity(0.85))
             .padding(.horizontal, 19)
             .frame(height: 45)
