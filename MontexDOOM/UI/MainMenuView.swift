@@ -1,3 +1,4 @@
+
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -12,6 +13,10 @@ struct MainMenuView: View {
     @EnvironmentObject private var model: EngineModel
     @State private var showImporter = false
 
+    private var wadType: UTType {
+        UTType(filenameExtension: "wad", conformingTo: .data) ?? .data
+    }
+
     var body: some View {
         Group {
             if model.isInGame {
@@ -24,7 +29,7 @@ struct MainMenuView: View {
         }
         .fileImporter(
             isPresented: $showImporter,
-            allowedContentTypes: [.data],
+            allowedContentTypes: [wadType],
             allowsMultipleSelection: false
         ) {
             model.importWAD(from: $0)
@@ -33,12 +38,21 @@ struct MainMenuView: View {
             "Montex DOOM",
             isPresented: Binding(
                 get: { model.alertMessage != nil },
-                set: { if !$0 { model.alertMessage = nil } }
+                set: {
+                    if !$0 {
+                        model.alertMessage = nil
+                    }
+                }
             )
         ) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(model.alertMessage ?? "")
+        }
+        .overlay {
+            if let message = model.unsupportedWADMessage {
+                unsupportedOverlay(message)
+            }
         }
         .onAppear {
             model.bootstrap()
@@ -82,7 +96,10 @@ struct MainMenuView: View {
             .ignoresSafeArea()
 
             RadialGradient(
-                colors: [Theme.accent.opacity(0.22), .clear],
+                colors: [
+                    Theme.accent.opacity(0.22),
+                    .clear
+                ],
                 center: .topLeading,
                 startRadius: 10,
                 endRadius: 520
@@ -117,7 +134,7 @@ struct MainMenuView: View {
             VStack(alignment: .leading, spacing: 12) {
                 LogoView()
 
-                Text("FREEDOOM CAMPAIGNS")
+                Text("DOOM CAMPAIGNS")
                     .font(
                         .system(
                             size: 15,
@@ -226,29 +243,76 @@ struct MainMenuView: View {
     // MARK: - WAD Card
 
     private var wadCard: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            campaignStatusRow(
-                campaign: .phase1,
-                wad: model.phase1WAD,
-                source: model.phase1WADSource
-            )
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("AVAILABLE WAD")
+                    .font(
+                        .system(
+                            size: 10,
+                            weight: .heavy,
+                            design: .monospaced
+                        )
+                    )
+                    .foregroundStyle(.white.opacity(0.55))
 
-            Divider()
-                .overlay(Theme.stroke)
+                Spacer()
 
-            campaignStatusRow(
-                campaign: .phase2,
-                wad: model.phase2WAD,
-                source: model.phase2WADSource
-            )
+                Text("\(model.availableWADs.count)")
+                    .font(
+                        .system(
+                            size: 10,
+                            weight: .bold,
+                            design: .monospaced
+                        )
+                    )
+                    .foregroundStyle(Theme.accent)
+            }
+
+            if model.availableWADs.isEmpty {
+                Label(
+                    "WAD НЕ НАЙДЕН",
+                    systemImage: "exclamationmark.triangle.fill"
+                )
+                .font(
+                    .system(
+                        size: 11,
+                        weight: .bold,
+                        design: .monospaced
+                    )
+                )
+                .foregroundStyle(.orange)
+
+                Text("Импортируйте поддерживаемый .wad файл.")
+                    .font(.system(size: 10, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.55))
+            } else {
+                ForEach(model.availableWADs) { wad in
+                    HStack(spacing: 7) {
+                        Image(systemName: "checkmark.seal.fill")
+                            .foregroundStyle(.green)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(wad.title)
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+
+                            Text(wad.url.lastPathComponent)
+                                .foregroundStyle(.white.opacity(0.5))
+                                .lineLimit(1)
+                        }
+
+                        Spacer(minLength: 2)
+                    }
+                    .font(
+                        .system(
+                            size: 10,
+                            weight: .medium,
+                            design: .monospaced
+                        )
+                    )
+                }
+            }
         }
-        .font(
-            .system(
-                size: 11,
-                weight: .medium,
-                design: .monospaced
-            )
-        )
         .padding(10)
         .frame(
             maxWidth: .infinity,
@@ -263,39 +327,6 @@ struct MainMenuView: View {
         )
     }
 
-    private func campaignStatusRow(
-        campaign: WADCampaign,
-        wad: WADInfo?,
-        source: String
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            if let wad {
-                Label(
-                    campaign.title,
-                    systemImage: "checkmark.seal.fill"
-                )
-                .foregroundStyle(.green)
-
-                Text(
-                    "\(wad.episodeMaps) карт · \(ByteCountFormatter.string(fromByteCount: Int64(wad.byteSize), countStyle: .file))"
-                )
-                .foregroundStyle(.white.opacity(0.8))
-
-                Text("Источник: \(source)")
-                    .foregroundStyle(.white.opacity(0.5))
-            } else {
-                Label(
-                    "\(campaign.title) — НЕ НАЙДЕН",
-                    systemImage: "exclamationmark.triangle.fill"
-                )
-                .foregroundStyle(.orange)
-
-                Text(campaign.fileName)
-                    .foregroundStyle(.white.opacity(0.55))
-            }
-        }
-    }
-
     // MARK: - Campaign Selection
 
     private var campaignSelection: some View {
@@ -307,15 +338,18 @@ struct MainMenuView: View {
                     Button {
                         model.cancelCampaignSelection()
                     } label: {
-                        Label("BACK", systemImage: "chevron.left")
-                            .font(
-                                .system(
-                                    size: 13,
-                                    weight: .bold,
-                                    design: .rounded
-                                )
+                        Label(
+                            "BACK",
+                            systemImage: "chevron.left"
+                        )
+                        .font(
+                            .system(
+                                size: 13,
+                                weight: .bold,
+                                design: .rounded
                             )
-                            .foregroundStyle(.white.opacity(0.8))
+                        )
+                        .foregroundStyle(.white.opacity(0.8))
                     }
 
                     Spacer()
@@ -335,7 +369,7 @@ struct MainMenuView: View {
 
                 LogoView()
 
-                Text("CHOOSE YOUR CAMPAIGN")
+                Text("CHOOSE YOUR GAME")
                     .font(
                         .system(
                             size: 16,
@@ -345,19 +379,29 @@ struct MainMenuView: View {
                     )
                     .foregroundStyle(.white.opacity(0.85))
 
-                campaignButton(
-                    campaign: .phase1,
-                    wad: model.phase1WAD
-                )
-
-                campaignButton(
-                    campaign: .phase2,
-                    wad: model.phase2WAD
-                )
+                if model.availableWADs.isEmpty {
+                    Text("NO SUPPORTED IWAD FILES")
+                        .font(
+                            .system(
+                                size: 12,
+                                weight: .bold,
+                                design: .monospaced
+                            )
+                        )
+                        .foregroundStyle(.orange)
+                } else {
+                    ScrollView {
+                        LazyVStack(spacing: 10) {
+                            ForEach(model.availableWADs) { wad in
+                                wadButton(wad)
+                            }
+                        }
+                    }
+                }
 
                 Spacer(minLength: 4)
 
-                Text("Select a campaign to start the game.")
+                Text("Select a WAD to start the game.")
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.4))
             }
@@ -366,12 +410,9 @@ struct MainMenuView: View {
         }
     }
 
-    private func campaignButton(
-        campaign: WADCampaign,
-        wad: WADInfo?
-    ) -> some View {
+    private func wadButton(_ wad: WADInfo) -> some View {
         Button {
-            model.startCampaign(campaign)
+            model.startWAD(wad)
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: "skull.fill")
@@ -384,17 +425,17 @@ struct MainMenuView: View {
                     )
 
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(campaign.title.uppercased())
+                    Text(wad.title.uppercased())
                         .font(
                             .system(
-                                size: 17,
+                                size: 16,
                                 weight: .black,
                                 design: .rounded
                             )
                         )
                         .foregroundStyle(.white)
 
-                    Text(campaign.subtitle)
+                    Text(wad.campaign.subtitle)
                         .font(
                             .system(
                                 size: 10,
@@ -404,29 +445,18 @@ struct MainMenuView: View {
                         )
                         .foregroundStyle(.white.opacity(0.55))
 
-                    if let wad {
-                        Text(
-                            "\(wad.episodeMaps) MAPS · \(wad.url.lastPathComponent)"
+                    Text(
+                        "\(wad.episodeMaps) MAPS · \(wad.url.lastPathComponent)"
+                    )
+                    .font(
+                        .system(
+                            size: 9,
+                            weight: .medium,
+                            design: .monospaced
                         )
-                        .font(
-                            .system(
-                                size: 10,
-                                weight: .medium,
-                                design: .monospaced
-                            )
-                        )
-                        .foregroundStyle(.green)
-                    } else {
-                        Text("WAD NOT FOUND · \(campaign.fileName)")
-                            .font(
-                                .system(
-                                    size: 10,
-                                    weight: .bold,
-                                    design: .monospaced
-                                )
-                            )
-                            .foregroundStyle(.orange)
-                    }
+                    )
+                    .foregroundStyle(.green)
+                    .lineLimit(1)
                 }
 
                 Spacer()
@@ -436,11 +466,14 @@ struct MainMenuView: View {
                     .foregroundStyle(.white.opacity(0.5))
             }
             .padding(15)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(
+                maxWidth: .infinity,
+                alignment: .leading
+            )
             .background(
                 LinearGradient(
                     colors: [
-                        Theme.accent.opacity(wad == nil ? 0.04 : 0.22),
+                        Theme.accent.opacity(0.18),
                         Color.white.opacity(0.04)
                     ],
                     startPoint: .leading,
@@ -450,9 +483,7 @@ struct MainMenuView: View {
             .overlay(
                 RoundedRectangle(cornerRadius: 15)
                     .stroke(
-                        wad == nil
-                            ? Theme.stroke
-                            : Theme.accent.opacity(0.55),
+                        Theme.accent.opacity(0.55),
                         lineWidth: 1
                     )
             )
@@ -464,8 +495,95 @@ struct MainMenuView: View {
             )
         }
         .buttonStyle(PressScaleStyle())
-        .disabled(wad == nil)
-        .opacity(wad == nil ? 0.48 : 1)
+    }
+
+    // MARK: - Unsupported WAD Window
+
+    private func unsupportedOverlay(_ message: String) -> some View {
+        ZStack {
+            Color.black.opacity(0.82)
+                .ignoresSafeArea()
+
+            VStack(spacing: 16) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 76, weight: .regular))
+                    .foregroundStyle(Theme.accent)
+                    .shadow(
+                        color: Theme.accent.opacity(0.65),
+                        radius: 20
+                    )
+
+                Text("НЕТ ПОДДЕРЖКИ")
+                    .font(
+                        .system(
+                            size: 23,
+                            weight: .black,
+                            design: .rounded
+                        )
+                    )
+                    .foregroundStyle(.white)
+
+                Text(message)
+                    .font(
+                        .system(
+                            size: 12,
+                            weight: .medium,
+                            design: .monospaced
+                        )
+                    )
+                    .foregroundStyle(.white.opacity(0.65))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Button {
+                    model.dismissUnsupportedWAD()
+                } label: {
+                    Text("ЗАКРЫТЬ")
+                        .font(
+                            .system(
+                                size: 15,
+                                weight: .black,
+                                design: .rounded
+                            )
+                        )
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 48)
+                        .background(
+                            LinearGradient(
+                                colors: [
+                                    Theme.accent,
+                                    Theme.accentDeep
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                        .clipShape(
+                            RoundedRectangle(cornerRadius: 13)
+                        )
+                }
+                .buttonStyle(PressScaleStyle())
+            }
+            .padding(25)
+            .frame(maxWidth: 390)
+            .background(
+                Color(red: 0.08, green: 0.025, blue: 0.025)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 20)
+                    .stroke(
+                        Theme.accent.opacity(0.55),
+                        lineWidth: 1
+                    )
+            )
+            .clipShape(
+                RoundedRectangle(cornerRadius: 20)
+            )
+            .padding(25)
+        }
+        .transition(.opacity)
+        .zIndex(100)
     }
 }
 

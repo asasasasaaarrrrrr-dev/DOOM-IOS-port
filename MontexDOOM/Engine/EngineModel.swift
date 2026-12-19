@@ -1,3 +1,4 @@
+
 import Foundation
 import SwiftUI
 
@@ -11,11 +12,7 @@ struct LogLine: Identifiable, Equatable {
 @MainActor
 final class EngineModel: ObservableObject {
 
-    @Published private(set) var phase1WAD: WADInfo?
-    @Published private(set) var phase2WAD: WADInfo?
-
-    @Published private(set) var phase1WADSource = ""
-    @Published private(set) var phase2WADSource = ""
+    @Published private(set) var availableWADs: [WADInfo] = []
 
     @Published private(set) var state: MXState = .idle
     @Published private(set) var logs: [LogLine] = []
@@ -25,6 +22,7 @@ final class EngineModel: ObservableObject {
     @Published var isInGame = false
     @Published var showCampaignSelection = false
     @Published var alertMessage: String?
+    @Published var unsupportedWADMessage: String?
 
     @Published private(set) var selectedCampaign: WADCampaign?
 
@@ -42,16 +40,32 @@ final class EngineModel: ObservableObject {
 
     // MARK: - Compatibility
 
+    var hasAnyWAD: Bool {
+        !availableWADs.isEmpty
+    }
+
+    var phase1WAD: WADInfo? {
+        availableWADs.first { $0.campaign == .phase1 }
+    }
+
+    var phase2WAD: WADInfo? {
+        availableWADs.first { $0.campaign == .phase2 }
+    }
+
+    var phase1WADSource: String {
+        phase1WAD.map { sourceDescription(for: $0) } ?? ""
+    }
+
+    var phase2WADSource: String {
+        phase2WAD.map { sourceDescription(for: $0) } ?? ""
+    }
+
     var wad: WADInfo? {
         phase1WAD
     }
 
     var wadSource: String {
         phase1WADSource
-    }
-
-    var hasAnyWAD: Bool {
-        phase1WAD != nil || phase2WAD != nil
     }
 
     // MARK: - Startup
@@ -68,7 +82,7 @@ final class EngineModel: ObservableObject {
         }
 
         append(
-            "Montex DOOM \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") — engine: doomgeneric (Chocolate Doom codebase)"
+            "Montex DOOM \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") — doomgeneric engine"
         )
 
         locateWADs()
@@ -86,83 +100,84 @@ final class EngineModel: ObservableObject {
     // MARK: - WAD Detection
 
     private func locateWADs() {
-        phase1WAD = nil
-        phase2WAD = nil
+        var found: [WADInfo] = []
+        var checkedPaths = Set<String>()
 
-        phase1WADSource = ""
-        phase2WADSource = ""
+        let fileManager = FileManager.default
 
-        for campaign in WADCampaign.allCases {
-            let candidates: [(URL?, String)] = [
-                (
-                    documentsURL.appendingPathComponent(campaign.fileName),
-                    "импортирован"
-                ),
-                (
-                    Bundle.main.url(
-                        forResource: campaign.rawValue,
-                        withExtension: "wad"
-                    ),
-                    "встроен в приложение"
+        let importedFiles =
+            (try? fileManager.contentsOfDirectory(
+                at: documentsURL,
+                includingPropertiesForKeys: [.fileSizeKey],
+                options: [.skipsHiddenFiles]
+            )) ?? []
+
+        let bundledFiles: [URL] = [
+            Bundle.main.url(
+                forResource: "freedoom1",
+                withExtension: "wad"
+            ),
+            Bundle.main.url(
+                forResource: "freedoom2",
+                withExtension: "wad"
+            )
+        ].compactMap { $0 }
+
+        let candidates = importedFiles.filter {
+            $0.pathExtension.lowercased() == "wad"
+        } + bundledFiles
+
+        for url in candidates {
+            let path = url.standardizedFileURL.path
+
+            guard checkedPaths.insert(path).inserted else {
+                continue
+            }
+
+            do {
+                let info = try WADValidator.validate(url)
+
+                found.append(info)
+
+                append(
+                    "WAD OK: \(url.lastPathComponent) — \(info.title), \(info.episodeMaps) карт"
                 )
-            ]
 
-            for (url, source) in candidates {
-                guard let url,
-                      FileManager.default.fileExists(atPath: url.path)
-                else {
-                    continue
-                }
-
-                do {
-                    let info = try WADValidator.validate(url)
-
-                    guard info.campaign == campaign else {
-                        append(
-                            "WAD \(url.lastPathComponent) содержит другую кампанию.",
-                            isError: true
-                        )
-                        continue
-                    }
-
-                    switch campaign {
-                    case .phase1:
-                        phase1WAD = info
-                        phase1WADSource = source
-
-                    case .phase2:
-                        phase2WAD = info
-                        phase2WADSource = source
-                    }
-
-                    append(
-                        "WAD OK: \(url.lastPathComponent) — \(info.title), \(info.episodeMaps) карт (\(source))"
-                    )
-
-                    break
-
-                } catch {
-                    append(
-                        "WAD отклонён (\(url.lastPathComponent)): \(error.localizedDescription)",
-                        isError: true
-                    )
-                }
+            } catch {
+                append(
+                    "WAD отклонён (\(url.lastPathComponent)): \(error.localizedDescription)",
+                    isError: true
+                )
             }
         }
 
-        if phase1WAD == nil {
-            append(
-                "Freedoom Phase 1 не найден.",
-                isError: true
-            )
+        availableWADs = found.sorted {
+            if $0.campaign != $1.campaign {
+                return $0.campaign == .phase1
+            }
+
+            return $0.url.lastPathComponent.localizedCaseInsensitiveCompare(
+                $1.url.lastPathComponent
+            ) == .orderedAscending
         }
 
-        if phase2WAD == nil {
+        if availableWADs.isEmpty {
             append(
-                "Freedoom Phase 2 не найден. Добавьте freedoom2.wad.",
+                "Не найдено поддерживаемых IWAD-файлов.",
                 isError: true
             )
+        } else {
+            append(
+                "Найдено поддерживаемых WAD: \(availableWADs.count)"
+            )
         }
+    }
+
+    private func sourceDescription(for wad: WADInfo) -> String {
+        wad.url.deletingLastPathComponent().standardizedFileURL ==
+            documentsURL.standardizedFileURL
+            ? "импортирован"
+            : "встроен в приложение"
     }
 
     // MARK: - Campaign Selection
@@ -186,9 +201,11 @@ final class EngineModel: ObservableObject {
             return
         }
 
+        locateWADs()
+
         guard hasAnyWAD else {
             alertMessage =
-                "Не найдено ни одного WAD. Импортируйте freedoom1.wad или freedoom2.wad."
+                "Нет поддерживаемых WAD-файлов. Импортируйте DOOM IWAD или Freedoom IWAD."
             return
         }
 
@@ -200,37 +217,42 @@ final class EngineModel: ObservableObject {
     }
 
     func startCampaign(_ campaign: WADCampaign) {
-        guard !bridge.hasStarted else {
+        guard let wad = availableWADs.first(
+            where: { $0.campaign == campaign }
+        ) else {
             alertMessage =
-                "Движок уже запущен. Для смены кампании перезапустите приложение."
+                "Для этой кампании не найден WAD-файл."
             return
         }
 
-        let selectedWAD: WADInfo?
+        startWAD(wad)
+    }
 
-        switch campaign {
-        case .phase1:
-            selectedWAD = phase1WAD
-
-        case .phase2:
-            selectedWAD = phase2WAD
+    func startWAD(_ wad: WADInfo) {
+        guard !bridge.hasStarted else {
+            alertMessage =
+                "Движок уже запущен. Для смены WAD перезапустите приложение."
+            return
         }
 
-        guard let selectedWAD else {
+        guard FileManager.default.fileExists(
+            atPath: wad.url.path
+        ) else {
             alertMessage =
-                "\(campaign.title) не найден. Добавьте \(campaign.fileName) в Resources или импортируйте его."
+                "Файл WAD больше не существует. Импортируйте его заново."
+            locateWADs()
             return
         }
 
         do {
-            try bridge.start(withWADPath: selectedWAD.url.path)
+            try bridge.start(withWADPath: wad.url.path)
 
-            selectedCampaign = campaign
+            selectedCampaign = wad.campaign
             showCampaignSelection = false
             isInGame = true
 
-            append("Запуск \(campaign.title)…")
-            append("IWAD: \(selectedWAD.url.lastPathComponent)")
+            append("Запуск: \(wad.title)")
+            append("IWAD: \(wad.url.lastPathComponent)")
 
         } catch {
             alertMessage = error.localizedDescription
@@ -253,7 +275,9 @@ final class EngineModel: ObservableObject {
             )
 
         case .success(let urls):
-            guard let source = urls.first else { return }
+            guard let source = urls.first else {
+                return
+            }
 
             let scoped =
                 source.startAccessingSecurityScopedResource()
@@ -265,58 +289,83 @@ final class EngineModel: ObservableObject {
             }
 
             do {
-                let info = try WADValidator.validate(source)
-                let campaign = info.campaign
-
-                let destination =
-                    documentsURL.appendingPathComponent(campaign.fileName)
-
-                let temp =
-                    documentsURL.appendingPathComponent(
-                        ".import-\(campaign.rawValue).wad"
-                    )
-
-                try? FileManager.default.removeItem(at: temp)
-
-                try FileManager.default.copyItem(
-                    at: source,
-                    to: temp
-                )
-
-                if FileManager.default.fileExists(
-                    atPath: destination.path
-                ) {
-                    try FileManager.default.removeItem(at: destination)
+                guard source.pathExtension.lowercased() == "wad" else {
+                    throw WADError.unsupportedFormat
                 }
 
-                try FileManager.default.moveItem(
-                    at: temp,
-                    to: destination
+                // Проверяем оригинальный файл до копирования.
+                let validatedInfo = try WADValidator.validate(source)
+
+                let fileManager = FileManager.default
+
+                try fileManager.createDirectory(
+                    at: documentsURL,
+                    withIntermediateDirectories: true
                 )
 
+                // Уникальное имя не позволяет затереть другой импорт.
+                let safeName = UUID().uuidString + ".wad"
+
+                let destination =
+                    documentsURL.appendingPathComponent(safeName)
+
+                let temporary =
+                    documentsURL.appendingPathComponent(
+                        ".import-\(UUID().uuidString).tmp"
+                    )
+
+                do {
+                    try fileManager.copyItem(
+                        at: source,
+                        to: temporary
+                    )
+
+                    // Повторно проверяем уже скопированный файл.
+                    let copiedInfo = try WADValidator.validate(temporary)
+
+                    guard copiedInfo.campaign == validatedInfo.campaign else {
+                        throw WADError.unsupportedFormat
+                    }
+
+                    try fileManager.moveItem(
+                        at: temporary,
+                        to: destination
+                    )
+
+                } catch {
+                    try? fileManager.removeItem(at: temporary)
+                    throw error
+                }
+
                 append(
-                    "Импортирован \(source.lastPathComponent) как \(campaign.title)"
+                    "Импортирован \(source.lastPathComponent) — \(validatedInfo.title)"
                 )
 
                 locateWADs()
 
                 if bridge.hasStarted {
                     alertMessage =
-                        "WAD сохранён. Чтобы запустить другую кампанию, перезапустите приложение."
+                        "WAD успешно сохранён. Чтобы запустить его, перезапустите приложение."
                 } else {
                     alertMessage =
-                        "\(campaign.title) успешно импортирован. Теперь нажмите PLAY и выберите кампанию."
+                        "\(validatedInfo.title) успешно добавлен. Нажмите PLAY для выбора игры."
                 }
 
             } catch {
-                alertMessage = error.localizedDescription
+                let message = error.localizedDescription
+
+                unsupportedWADMessage = message
 
                 append(
-                    "Импорт не прошёл проверку: \(error.localizedDescription)",
+                    "WAD не поддерживается: \(message)",
                     isError: true
                 )
             }
         }
+    }
+
+    func dismissUnsupportedWAD() {
+        unsupportedWADMessage = nil
     }
 
     // MARK: - Game Navigation
@@ -327,7 +376,9 @@ final class EngineModel: ObservableObject {
     }
 
     func scenePhaseChanged(_ phase: ScenePhase) {
-        guard bridge.hasStarted else { return }
+        guard bridge.hasStarted else {
+            return
+        }
 
         switch phase {
         case .background, .inactive:
@@ -383,7 +434,8 @@ final class EngineModel: ObservableObject {
                 )
 
                 isInGame = false
-                alertMessage = "Ошибка движка: \(bridge.lastError)"
+                alertMessage =
+                    "Ошибка движка: \(bridge.lastError)"
 
             } else if newState == .stopped {
                 isInGame = false
