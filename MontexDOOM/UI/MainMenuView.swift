@@ -95,34 +95,24 @@ struct MainMenuView: View {
             Spacer()
 
             VStack(spacing: 18) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    Color.white.opacity(0.13),
-                                    Color.white.opacity(0.035)
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
+                // Обложка игры из Resources/imageDOOM.jpg
+                Image("imageDOOM")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 116, height: 116)
+                    .clipShape(
+                        RoundedRectangle(
+                            cornerRadius: 28,
+                            style: .continuous
                         )
-                        .frame(width: 116, height: 116)
-
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    )
+                    .overlay {
+                        RoundedRectangle(
+                            cornerRadius: 28,
+                            style: .continuous
+                        )
                         .stroke(Color.white.opacity(0.16), lineWidth: 1)
-                        .frame(width: 116, height: 116)
-
-                    Image(systemName: "flame.fill")
-                        .font(.system(size: 54, weight: .black))
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [.white, Color.white.opacity(0.65)],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
-                }
+                    }
 
                 VStack(spacing: 4) {
                     Text("MONTEX")
