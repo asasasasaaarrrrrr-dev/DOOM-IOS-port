@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct EngineScreen: UIViewRepresentable {
     @EnvironmentObject private var model: EngineModel
@@ -23,177 +24,250 @@ struct EngineScreen: UIViewRepresentable {
 struct GameView: View {
     @EnvironmentObject private var model: EngineModel
 
+    @State private var showSettings = false
+
     var body: some View {
-        ZStack {
-            Color.black
-                .ignoresSafeArea()
+        GeometryReader { geo in
+            ZStack {
+                Color.black.ignoresSafeArea()
 
-            EngineScreen()
-                .aspectRatio(4.0 / 3.0, contentMode: .fit)
-                .ignoresSafeArea()
+                EngineScreen()
+                    .aspectRatio(4.0 / 3.0, contentMode: .fit)
+                    .frame(maxWidth: geo.size.width * 0.58)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            HStack(spacing: 0) {
-                VirtualStick(label: "MOVE") {
-                    model.setMove($0)
+                HStack {
+                    leftControls
+                    Spacer(minLength: 10)
+                    rightControls
                 }
-                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 20)
+                .opacity(model.controlOpacity)
 
-                Color.clear
-                    .frame(maxWidth: .infinity)
-
-                VirtualStick(label: "LOOK") {
-                    model.setLook($0)
+                VStack {
+                    topControls
+                    Spacer()
                 }
-                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
 
-                actionColumn
-                    .frame(width: 104)
+                if showSettings {
+                    settingsOverlay
+                }
             }
-            .padding(.top, 56)
-            .ignoresSafeArea(edges: .bottom)
-
-            VStack {
-                topBar
-                Spacer()
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
+            .statusBarHidden(true)
         }
-        .statusBarHidden(true)
     }
 
-    // MARK: - Top Bar
-
-    private var topBar: some View {
-        HStack(spacing: 10) {
-            Button(action: model.returnToMenu) {
+    private var topControls: some View {
+        HStack(spacing: 9) {
+            Button {
+                model.returnToMenu()
+            } label: {
                 Image(systemName: "pause.fill")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 40, height: 34)
-                    .background(
-                        Capsule()
-                            .fill(Color.white.opacity(0.12))
-                    )
+                    .font(.system(size: 14, weight: .bold))
+                    .frame(width: 42, height: 34)
+                    .background(controlBackground)
+                    .overlay(Capsule().stroke(controlBorder, lineWidth: 1))
             }
 
-            KeyCapsule(title: "MENU") {
-                tap(.escape)
-            }
-
-            KeyCapsule(title: "MAP") {
-                tap(.map)
-            }
-
-            fpsBadge
+            shoulderButton("L", key: .no)
+            shoulderButton("ZL", key: .yes)
 
             Spacer()
 
-            if model.menuActive {
-                KeyCapsule(title: "OK") {
-                    tap(.enter)
-                }
-
-                KeyCapsule(title: "YES") {
-                    tap(.yes)
-                }
-
-                KeyCapsule(title: "NO") {
-                    tap(.no)
-                }
+            if model.showFPS {
+                Text("\(model.fps) FPS")
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .foregroundColor(.white)
             }
+
+            Spacer()
+
+            shoulderButton("ZR", key: .map)
+            shoulderButton("R", key: .enter)
+        }
+        .foregroundColor(.white)
+    }
+
+    private var leftControls: some View {
+        VStack(spacing: 24) {
+            VirtualStick(label: "") {
+                model.setMove($0)
+            }
+            .frame(width: 112, height: 112)
+
+            dPad
+        }
+        .frame(width: 130)
+    }
+
+    private var dPad: some View {
+        VStack(spacing: 3) {
+            dpadButton("chevron.up", vector: CGPoint(x: 0, y: -1))
+
+            HStack(spacing: 3) {
+                dpadButton("chevron.left", vector: CGPoint(x: -1, y: 0))
+                RoundedRectangle(cornerRadius: 7)
+                    .fill(Color.white.opacity(0.08))
+                    .frame(width: 34, height: 34)
+                dpadButton("chevron.right", vector: CGPoint(x: 1, y: 0))
+            }
+
+            dpadButton("chevron.down", vector: CGPoint(x: 0, y: 1))
         }
     }
 
-    // MARK: - FPS
+    private func dpadButton(
+        _ symbol: String,
+        vector: CGPoint
+    ) -> some View {
+        Button {
+            model.setMove(vector)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                model.setMove(.zero)
+            }
+        } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundColor(.white.opacity(0.85))
+                .frame(width: 36, height: 36)
+                .background(controlBackground)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(controlBorder, lineWidth: 1)
+                )
+        }
+        .buttonStyle(.plain)
+    }
 
-    private var fpsBadge: some View {
-        HStack(spacing: 5) {
-            Image(systemName: "speedometer")
-                .font(.system(size: 11, weight: .bold))
+    private var rightControls: some View {
+        VStack(spacing: 22) {
+            HStack(spacing: 10) {
+                shoulderButton("−", key: .previousWeaponFallback)
+                Button {
+                    showSettings.toggle()
+                } label: {
+                    Image(systemName: "gearshape")
+                        .font(.system(size: 14, weight: .medium))
+                        .frame(width: 36, height: 36)
+                        .background(controlBackground)
+                        .overlay(Circle().stroke(controlBorder, lineWidth: 1))
+                }
+                shoulderButton("+", key: .nextWeapon)
+            }
 
-            Text(
-                model.fps > 0
-                    ? "\(model.fps) FPS"
-                    : "FPS —"
+            VStack(spacing: 5) {
+                HStack(spacing: 28) {
+                    gameButton("Y", key: .yes)
+                    gameButton("X", key: .nextWeapon)
+                }
+
+                HStack(spacing: 28) {
+                    gameButton("B", key: .use)
+                    gameButton("A", key: .fire)
+                }
+            }
+        }
+        .foregroundColor(.white)
+    }
+
+    private func gameButton(_ title: String, key: MXKey) -> some View {
+        Button {
+            press(key)
+        } label: {
+            Text(title)
+                .font(.system(size: 16, weight: .semibold, design: .rounded))
+                .foregroundColor(.white.opacity(0.9))
+                .frame(width: 52, height: 52)
+                .background(controlBackground)
+                .overlay(Circle().stroke(controlBorder, lineWidth: 1.2))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func shoulderButton(_ title: String, key: MXKey) -> some View {
+        Button {
+            press(key)
+        } label: {
+            Text(title)
+                .font(.system(size: 12, weight: .bold, design: .monospaced))
+                .foregroundColor(.white.opacity(0.85))
+                .frame(minWidth: 34, minHeight: 34)
+                .padding(.horizontal, 3)
+                .background(controlBackground)
+                .overlay(Capsule().stroke(controlBorder, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var settingsOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.72)
+                .ignoresSafeArea()
+
+            VStack(spacing: 18) {
+                HStack {
+                    Text("ИГРОВЫЕ НАСТРОЙКИ")
+                        .font(.system(size: 13, weight: .bold))
+                    Spacer()
+                    Button {
+                        showSettings = false
+                    } label: {
+                        Image(systemName: "xmark")
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle("Показывать FPS", isOn: $model.showFPS)
+                        .tint(Theme.accent)
+
+                    Text("ЧУВСТВИТЕЛЬНОСТЬ ОБЗОРА")
+                        .font(.system(size: 10, weight: .bold))
+                    Slider(value: $model.lookSensitivity, in: 0.3...2.5)
+                        .tint(Theme.accent)
+
+                    Text("ПРОЗРАЧНОСТЬ КНОПОК")
+                        .font(.system(size: 10, weight: .bold))
+                    Slider(value: $model.controlOpacity, in: 0.25...1)
+                        .tint(Theme.accent)
+                }
+
+                Button("ГОТОВО") {
+                    showSettings = false
+                }
+                .font(.system(size: 12, weight: .bold))
+                .foregroundColor(.white)
+                .padding(.horizontal, 28)
+                .padding(.vertical, 12)
+                .background(Theme.accent)
+                .cornerRadius(7)
+            }
+            .padding(22)
+            .frame(maxWidth: 340)
+            .background(Color(red: 0.08, green: 0.08, blue: 0.09))
+            .cornerRadius(12)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color.white.opacity(0.16), lineWidth: 1)
             )
-            .font(
-                .system(
-                    size: 11,
-                    weight: .bold,
-                    design: .monospaced
-                )
-            )
         }
-        .foregroundStyle(
-            model.fps >= 50
-                ? Color.green
-                : Color.white.opacity(0.9)
-        )
-        .padding(.horizontal, 9)
-        .frame(height: 30)
-        .background(Color.black.opacity(0.65))
-        .overlay(
-            Capsule()
-                .stroke(
-                    Color.white.opacity(0.14),
-                    lineWidth: 1
-                )
-        )
-        .clipShape(Capsule())
     }
 
-    // MARK: - Action Buttons
-
-    private var actionColumn: some View {
-        VStack(spacing: 14) {
-            ActionButton(
-                title: "WPN",
-                systemImage: "arrow.triangle.2.circlepath",
-                size: 52
-            ) { pressed in
-                model.key(.nextWeapon, pressed: pressed)
-            }
-
-            ActionButton(
-                title: "USE",
-                systemImage: "hand.raised.fill",
-                size: 60,
-                tint: Color(
-                    red: 0.5,
-                    green: 0.85,
-                    blue: 1
-                )
-            ) { pressed in
-                model.key(
-                    model.menuActive ? .enter : .use,
-                    pressed: pressed
-                )
-            }
-
-            ActionButton(
-                title: "FIRE",
-                systemImage: "scope",
-                size: 84,
-                tint: Theme.accent
-            ) { pressed in
-                model.key(
-                    model.menuActive ? .enter : .fire,
-                    pressed: pressed
-                )
-            }
-        }
-        .padding(.trailing, 8)
+    private var controlBackground: Color {
+        Color.white.opacity(0.09)
     }
 
-    // MARK: - Key Tap
+    private var controlBorder: Color {
+        Color.white.opacity(0.34)
+    }
 
-    private func tap(_ key: MXKey) {
+    private func press(_ key: MXKey) {
         model.key(key, pressed: true)
 
-        DispatchQueue.main.asyncAfter(
-            deadline: .now() + 0.08
-        ) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.09) {
             model.key(key, pressed: false)
         }
     }

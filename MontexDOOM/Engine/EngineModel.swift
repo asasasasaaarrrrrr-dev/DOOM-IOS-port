@@ -1,4 +1,3 @@
-
 import Foundation
 import SwiftUI
 
@@ -26,10 +25,35 @@ final class EngineModel: ObservableObject {
 
     @Published private(set) var selectedCampaign: WADCampaign?
 
+    @Published var showFPS: Bool {
+        didSet { UserDefaults.standard.set(showFPS, forKey: "settings.showFPS") }
+    }
+
+    @Published var lookSensitivity: Double {
+        didSet { UserDefaults.standard.set(lookSensitivity, forKey: "settings.lookSensitivity") }
+    }
+
+    @Published var controlOpacity: Double {
+        didSet { UserDefaults.standard.set(controlOpacity, forKey: "settings.controlOpacity") }
+    }
+
+    @Published var autoPause: Bool {
+        didSet { UserDefaults.standard.set(autoPause, forKey: "settings.autoPause") }
+    }
+
     private let bridge = MXEngineBridge.shared
 
     private var pollTimer: Timer?
     private var bootstrapped = false
+
+    init() {
+        let defaults = UserDefaults.standard
+
+        showFPS = defaults.object(forKey: "settings.showFPS") as? Bool ?? true
+        lookSensitivity = defaults.object(forKey: "settings.lookSensitivity") as? Double ?? 1.0
+        controlOpacity = defaults.object(forKey: "settings.controlOpacity") as? Double ?? 0.85
+        autoPause = defaults.object(forKey: "settings.autoPause") as? Bool ?? true
+    }
 
     private var documentsURL: URL {
         FileManager.default.urls(
@@ -113,14 +137,8 @@ final class EngineModel: ObservableObject {
             )) ?? []
 
         let bundledFiles: [URL] = [
-            Bundle.main.url(
-                forResource: "freedoom1",
-                withExtension: "wad"
-            ),
-            Bundle.main.url(
-                forResource: "freedoom2",
-                withExtension: "wad"
-            )
+            Bundle.main.url(forResource: "freedoom1", withExtension: "wad"),
+            Bundle.main.url(forResource: "freedoom2", withExtension: "wad")
         ].compactMap { $0 }
 
         let candidates = importedFiles.filter {
@@ -136,13 +154,11 @@ final class EngineModel: ObservableObject {
 
             do {
                 let info = try WADValidator.validate(url)
-
                 found.append(info)
 
                 append(
                     "WAD OK: \(url.lastPathComponent) — \(info.title), \(info.episodeMaps) карт"
                 )
-
             } catch {
                 append(
                     "WAD отклонён (\(url.lastPathComponent)): \(error.localizedDescription)",
@@ -162,14 +178,9 @@ final class EngineModel: ObservableObject {
         }
 
         if availableWADs.isEmpty {
-            append(
-                "Не найдено поддерживаемых IWAD-файлов.",
-                isError: true
-            )
+            append("Не найдено поддерживаемых WAD-файлов.", isError: true)
         } else {
-            append(
-                "Найдено поддерживаемых WAD: \(availableWADs.count)"
-            )
+            append("Найдено поддерживаемых WAD: \(availableWADs.count)")
         }
     }
 
@@ -220,8 +231,7 @@ final class EngineModel: ObservableObject {
         guard let wad = availableWADs.first(
             where: { $0.campaign == campaign }
         ) else {
-            alertMessage =
-                "Для этой кампании не найден WAD-файл."
+            alertMessage = "Для этой кампании не найден WAD-файл."
             return
         }
 
@@ -235,9 +245,7 @@ final class EngineModel: ObservableObject {
             return
         }
 
-        guard FileManager.default.fileExists(
-            atPath: wad.url.path
-        ) else {
+        guard FileManager.default.fileExists(atPath: wad.url.path) else {
             alertMessage =
                 "Файл WAD больше не существует. Импортируйте его заново."
             locateWADs()
@@ -253,10 +261,8 @@ final class EngineModel: ObservableObject {
 
             append("Запуск: \(wad.title)")
             append("IWAD: \(wad.url.lastPathComponent)")
-
         } catch {
             alertMessage = error.localizedDescription
-
             append(
                 "Не удалось запустить: \(error.localizedDescription)",
                 isError: true
@@ -279,8 +285,7 @@ final class EngineModel: ObservableObject {
                 return
             }
 
-            let scoped =
-                source.startAccessingSecurityScopedResource()
+            let scoped = source.startAccessingSecurityScopedResource()
 
             defer {
                 if scoped {
@@ -293,9 +298,7 @@ final class EngineModel: ObservableObject {
                     throw WADError.unsupportedFormat
                 }
 
-                // Проверяем оригинальный файл до копирования.
                 let validatedInfo = try WADValidator.validate(source)
-
                 let fileManager = FileManager.default
 
                 try fileManager.createDirectory(
@@ -303,35 +306,24 @@ final class EngineModel: ObservableObject {
                     withIntermediateDirectories: true
                 )
 
-                // Уникальное имя не позволяет затереть другой импорт.
-                let safeName = UUID().uuidString + ".wad"
+                let destination = documentsURL.appendingPathComponent(
+                    UUID().uuidString + ".wad"
+                )
 
-                let destination =
-                    documentsURL.appendingPathComponent(safeName)
-
-                let temporary =
-                    documentsURL.appendingPathComponent(
-                        ".import-\(UUID().uuidString).tmp"
-                    )
+                let temporary = documentsURL.appendingPathComponent(
+                    ".import-\(UUID().uuidString).tmp"
+                )
 
                 do {
-                    try fileManager.copyItem(
-                        at: source,
-                        to: temporary
-                    )
+                    try fileManager.copyItem(at: source, to: temporary)
 
-                    // Повторно проверяем уже скопированный файл.
                     let copiedInfo = try WADValidator.validate(temporary)
 
                     guard copiedInfo.campaign == validatedInfo.campaign else {
                         throw WADError.unsupportedFormat
                     }
 
-                    try fileManager.moveItem(
-                        at: temporary,
-                        to: destination
-                    )
-
+                    try fileManager.moveItem(at: temporary, to: destination)
                 } catch {
                     try? fileManager.removeItem(at: temporary)
                     throw error
@@ -350,10 +342,8 @@ final class EngineModel: ObservableObject {
                     alertMessage =
                         "\(validatedInfo.title) успешно добавлен. Нажмите PLAY для выбора игры."
                 }
-
             } catch {
                 let message = error.localizedDescription
-
                 unsupportedWADMessage = message
 
                 append(
@@ -376,7 +366,7 @@ final class EngineModel: ObservableObject {
     }
 
     func scenePhaseChanged(_ phase: ScenePhase) {
-        guard bridge.hasStarted else {
+        guard bridge.hasStarted, autoPause else {
             return
         }
 
@@ -412,7 +402,9 @@ final class EngineModel: ObservableObject {
     }
 
     func setLook(_ value: CGPoint) {
-        bridge.setLookX(Float(value.x))
+        bridge.setLookX(
+            Float(value.x * lookSensitivity)
+        )
     }
 
     func key(_ key: MXKey, pressed: Bool) {
@@ -434,9 +426,7 @@ final class EngineModel: ObservableObject {
                 )
 
                 isInGame = false
-                alertMessage =
-                    "Ошибка движка: \(bridge.lastError)"
-
+                alertMessage = "Ошибка движка: \(bridge.lastError)"
             } else if newState == .stopped {
                 isInGame = false
             }
@@ -477,22 +467,16 @@ final class EngineModel: ObservableObject {
         switch state {
         case .idle:
             return hasAnyWAD ? "ГОТОВ" : "НЕТ WAD"
-
         case .starting:
             return "ЗАПУСК"
-
         case .running:
             return "РАБОТАЕТ"
-
         case .paused:
             return "ПАУЗА"
-
         case .stopped:
-            return "ВЫКЛЮЧЕН"
-
+            return "ДВИЖОК ВЫКЛЮЧЕН"
         case .error:
             return "ОШИБКА"
-
         @unknown default:
             return "—"
         }
@@ -502,16 +486,12 @@ final class EngineModel: ObservableObject {
         switch state {
         case .running:
             return .green
-
         case .paused, .starting:
             return .yellow
-
         case .error:
             return .red
-
         case .stopped:
             return .gray
-
         default:
             return hasAnyWAD
                 ? Color(red: 0.4, green: 0.8, blue: 1)
