@@ -1,4 +1,3 @@
-
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -87,6 +86,11 @@ struct MainMenuView: View {
                     .padding(.trailing, showSettings ? 350 : 18)
             }
             .animation(.spring(response: 0.38, dampingFraction: 0.86), value: showSettings)
+            .overlay {
+                SnowfallView()
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
         }
     }
 
@@ -539,5 +543,92 @@ struct MainMenuView: View {
             )
             .padding(20)
         }
+    }
+}
+
+// MARK: - Snowfall
+
+private struct SnowfallView: View {
+    private let startDate = Date()
+    private let flakeCount = 64
+
+    // Новая партия стартует, пока предыдущая ещё падает.
+    private let batchDuration: TimeInterval = 8.0
+    private let batchInterval: TimeInterval = 6.2
+
+    var body: some View {
+        TimelineView(
+            .animation(minimumInterval: 1.0 / 30.0, paused: false)
+        ) { timeline in
+            Canvas { context, size in
+                guard size.width > 0, size.height > 0 else {
+                    return
+                }
+
+                let elapsed = max(
+                    0,
+                    timeline.date.timeIntervalSince(startDate)
+                )
+
+                let currentBatch = Int(elapsed / batchInterval)
+
+                // Одновременно отображаются только активные партии.
+                for batch in max(0, currentBatch - 1)...currentBatch {
+                    let age = elapsed - Double(batch) * batchInterval
+
+                    guard age >= 0, age < batchDuration else {
+                        continue
+                    }
+
+                    let progress = age / batchDuration
+
+                    for index in 0..<flakeCount {
+                        let seed = Double(batch * flakeCount + index + 1)
+
+                        let xUnit = randomValue(seed * 12.9898)
+                        let startOffset = randomValue(seed * 78.233)
+                            * size.height * 0.42
+
+                        let radius = 0.8
+                            + randomValue(seed * 39.425) * 1.5
+
+                        let drift = sin(age * 0.8 + seed)
+                            * (5 + randomValue(seed * 4.17) * 9)
+
+                        let x = xUnit * size.width + drift
+
+                        // Снежинки появляются выше верхнего края
+                        // и уходят за нижний край экрана.
+                        let y = -startOffset
+                            + progress * (size.height + size.height * 0.48)
+
+                        guard y >= -radius * 2,
+                              y <= size.height + radius * 2 else {
+                            continue
+                        }
+
+                        let rect = CGRect(
+                            x: x - radius,
+                            y: y - radius,
+                            width: radius * 2,
+                            height: radius * 2
+                        )
+
+                        let opacity = 0.42
+                            + randomValue(seed * 91.7) * 0.48
+
+                        context.fill(
+                            Path(ellipseIn: rect),
+                            with: .color(.white.opacity(opacity))
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private func randomValue(_ value: Double) -> Double {
+        let raw = sin(value) * 43758.5453
+        return raw - floor(raw)
     }
 }

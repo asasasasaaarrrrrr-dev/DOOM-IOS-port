@@ -1,4 +1,3 @@
-
 import SwiftUI
 import UIKit
 
@@ -35,9 +34,8 @@ struct GameView: View {
 
                 EngineScreen()
                     .aspectRatio(4.0 / 3.0, contentMode: .fit)
-                    .frame(maxWidth: geo.size.width * 0.58)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
 
                 controls
                     .opacity(model.controlOpacity)
