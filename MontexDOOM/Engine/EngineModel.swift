@@ -1,6 +1,8 @@
 
 import Foundation
 import SwiftUI
+import CryptoKit
+import Compression
 
 struct LogLine: Identifiable, Equatable {
     let id = UUID()
@@ -23,6 +25,9 @@ final class EngineModel: ObservableObject {
     @Published var showCampaignSelection = false
     @Published var alertMessage: String?
     @Published var unsupportedWADMessage: String?
+    @Published private(set) var isDownloadingWADs = false
+    @Published private(set) var wadDownloadStatus: String?
+    @Published private(set) var wadDownloadError: String?
 
     @Published private(set) var selectedCampaign: WADCampaign?
 
@@ -54,6 +59,7 @@ final class EngineModel: ObservableObject {
 
     private var pollTimer: Timer?
     private var bootstrapped = false
+    private var didAttemptAutomaticRecovery = false
 
     init() {
         let defaults = UserDefaults.standard
@@ -223,13 +229,13 @@ final class EngineModel: ObservableObject {
 
         locateWADs()
 
-        guard hasAnyWAD else {
-            alertMessage =
-                "Нет поддерживаемых WAD-файлов. Импортируйте DOOM IWAD или Freedoom IWAD."
-            return
-        }
-
+        // Always open the library, including the empty state with import/recovery.
         showCampaignSelection = true
+
+        if !hasAnyWAD && !didAttemptAutomaticRecovery {
+            didAttemptAutomaticRecovery = true
+            downloadMissingFreedoom()
+        }
     }
 
     func cancelCampaignSelection() {
@@ -277,6 +283,107 @@ final class EngineModel: ObservableObject {
                 isError: true
             )
         }
+    }
+
+    // MARK: - Freedoom recovery
+
+    var canRecoverWADs: Bool {
+        phase1WAD == nil || phase2WAD == nil
+    }
+
+    func downloadMissingFreedoom() {
+        guard !isDownloadingWADs, canRecoverWADs else { return }
+
+        isDownloadingWADs = true
+        wadDownloadError = nil
+        wadDownloadStatus = "Подготовка загрузки…"
+
+        Task {
+            await recoverFreedoom()
+        }
+    }
+
+    private func recoverFreedoom() async {
+        defer {
+            isDownloadingWADs = false
+            wadDownloadStatus = nil
+        }
+
+        let assets = FreedoomRelease.assets.filter { asset in
+            !availableWADs.contains { $0.campaign == asset.campaign }
+        }
+        guard !assets.isEmpty else { return }
+
+        do {
+            wadDownloadStatus = "Загрузка Freedoom 0.13.0…"
+            var request = URLRequest(url: FreedoomRelease.url)
+            request.timeoutInterval = 90
+
+            let (temporary, response) = try await URLSession.shared.download(for: request)
+            defer { try? FileManager.default.removeItem(at: temporary) }
+
+            guard let http = response as? HTTPURLResponse,
+                  (200..<300).contains(http.statusCode) else {
+                throw URLError(.badServerResponse)
+            }
+
+            // Only the pinned, official free release is accepted.
+            let archive = try Data(contentsOf: temporary, options: .mappedIfSafe)
+            guard archive.count == FreedoomRelease.archiveSize,
+                  FreedoomRelease.digest(archive) == FreedoomRelease.archiveSHA256 else {
+                throw WADError.corrupted
+            }
+
+            let manager = FileManager.default
+            try manager.createDirectory(at: documentsURL, withIntermediateDirectories: true)
+            var failures: [String] = []
+
+            for (index, asset) in assets.enumerated() {
+                if availableWADs.contains(where: { $0.campaign == asset.campaign }) {
+                    continue
+                }
+
+                wadDownloadStatus = "Проверка \(index + 1)/\(assets.count): \(asset.name)"
+
+                do {
+                    let wad = try FreedoomRelease.extract(asset, from: archive)
+                    let staging = documentsURL.appendingPathComponent(".recovery-\(UUID().uuidString).tmp")
+                    defer { try? manager.removeItem(at: staging) }
+                    try wad.write(to: staging, options: .atomic)
+
+                    let info = try WADValidator.validate(staging)
+                    guard info.isFreedoom, info.campaign == asset.campaign else {
+                        throw WADError.unsupportedFormat
+                    }
+
+                    // Never overwrite an existing user-imported or bundled WAD.
+                    var destination = documentsURL.appendingPathComponent(asset.name)
+                    if manager.fileExists(atPath: destination.path) {
+                        destination = documentsURL.appendingPathComponent(
+                            "recovered-\(UUID().uuidString)-\(asset.name)"
+                        )
+                    }
+
+                    try manager.moveItem(at: staging, to: destination)
+                    append("Freedoom восстановлен: \(asset.name)")
+                    locateWADs()
+                } catch {
+                    failures.append(asset.name)
+                    append("Ошибка восстановления \(asset.name): \(error.localizedDescription)", isError: true)
+                }
+            }
+
+            if !failures.isEmpty && canRecoverWADs {
+                wadDownloadError = "Не удалось восстановить все кампании. Попробуйте ещё раз или импортируйте WAD вручную."
+            }
+        } catch {
+            append("Ошибка загрузки Freedoom: \(error.localizedDescription)", isError: true)
+            if canRecoverWADs {
+                wadDownloadError = "Не удалось скачать Freedoom. Проверьте интернет или импортируйте WAD вручную."
+            }
+        }
+
+        locateWADs()
     }
 
     // MARK: - Import WAD
@@ -343,13 +450,14 @@ final class EngineModel: ObservableObject {
                 )
 
                 locateWADs()
+                if !canRecoverWADs { wadDownloadError = nil }
 
                 if bridge.hasStarted {
                     alertMessage =
                         "WAD успешно сохранён. Чтобы запустить его, перезапустите приложение."
                 } else {
                     alertMessage =
-                        "\(validatedInfo.title) успешно добавлен. Нажмите PLAY для выбора игры."
+                        "\(validatedInfo.title) успешно добавлен. Выберите игру в списке."
                 }
             } catch {
                 let message = error.localizedDescription
@@ -539,5 +647,74 @@ final class EngineModel: ObservableObject {
                 ? Color(red: 0.4, green: 0.8, blue: 1)
                 : .orange
         }
+    }
+}
+
+
+// MARK: - Official Freedoom 0.13.0 release
+// These offsets identify the raw DEFLATE streams of the two official release
+// entries. They are used only after the entire ZIP's exact SHA-256 is verified.
+// No arbitrary ZIP paths are extracted and no third-party package is required.
+private enum FreedoomRelease {
+    struct Asset {
+        let campaign: WADCampaign
+        let name: String
+        let offset: Int
+        let compressedSize: Int
+        let size: Int
+        let sha256: String
+    }
+
+    static let url = URL(string: "https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip")!
+    static let archiveSize = 24_143_781
+    static let archiveSHA256 = "3f9b264f3e3ce503b4fb7f6bdcb1f419d93c7b546f4df3e874dd878db9688f59"
+
+    static let assets: [Asset] = [
+        Asset(
+            campaign: .phase1, name: "freedoom1.wad",
+            offset: 2_767_275, compressedSize: 10_366_530,
+            size: 28_795_076,
+            sha256: "7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d"
+        ),
+        Asset(
+            campaign: .phase2, name: "freedoom2.wad",
+            offset: 13_133_864, compressedSize: 11_009_062,
+            size: 28_787_748,
+            sha256: "a8772e088847032510d97ba2312406a6998f21cbab44d4ff10696faa9c0ecd4b"
+        )
+    ]
+
+    static func digest(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    static func extract(_ asset: Asset, from archive: Data) throws -> Data {
+        guard asset.offset >= 0,
+              asset.compressedSize > 0,
+              asset.offset <= archive.count,
+              asset.compressedSize <= archive.count - asset.offset,
+              asset.size > 0 else {
+            throw WADError.corrupted
+        }
+
+        let compressed = archive.subdata(in: asset.offset..<(asset.offset + asset.compressedSize))
+        let capacity = asset.size
+        var decoded = Data(count: capacity)
+        let count = decoded.withUnsafeMutableBytes { (destination: UnsafeMutableRawBufferPointer) in
+            compressed.withUnsafeBytes { (source: UnsafeRawBufferPointer) in
+                guard let dst = destination.bindMemory(to: UInt8.self).baseAddress,
+                      let src = source.bindMemory(to: UInt8.self).baseAddress else { return 0 }
+                return compression_decode_buffer(
+                    dst, capacity,
+                    src, asset.compressedSize,
+                    nil, COMPRESSION_ZLIB
+                )
+            }
+        }
+
+        guard count == capacity, digest(decoded) == asset.sha256 else {
+            throw WADError.corrupted
+        }
+        return decoded
     }
 }

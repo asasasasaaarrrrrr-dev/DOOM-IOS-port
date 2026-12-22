@@ -14,7 +14,7 @@ struct MainMenuView: View {
     @EnvironmentObject private var model: EngineModel
 
     @State private var showImporter = false
-    @State private var showSettings = true
+    @State private var showSettings = false
 
     private var wadType: UTType {
         UTType(filenameExtension: "wad", conformingTo: .data) ?? .data
@@ -66,103 +66,152 @@ struct MainMenuView: View {
 
     // MARK: - Main menu
 
+    private var menuBackdrop: some View {
+        ZStack {
+            Theme.background
+            RadialGradient(
+                colors: [Theme.accent.opacity(0.20), Theme.background],
+                center: .leading,
+                startRadius: 12,
+                endRadius: 510
+            )
+            LinearGradient(
+                colors: [.clear, Color.black.opacity(0.48)],
+                startPoint: .top,
+                endPoint: .bottomTrailing
+            )
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+    }
+
     private var mainMenu: some View {
         GeometryReader { geo in
-            HStack(spacing: 0) {
-                mainContent
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                if showSettings {
-                    settingsPanel
-                        .frame(width: min(max(geo.size.width * 0.34, 260), 330))
-                        .padding(.vertical, 18)
-                        .padding(.trailing, 18)
-                        .transition(.move(edge: .trailing).combined(with: .opacity))
-                }
-            }
-            .overlay(alignment: .topTrailing) {
-                settingsButton
-                    .padding(.top, 18)
-                    .padding(.trailing, showSettings ? 350 : 18)
-            }
-            .animation(.spring(response: 0.38, dampingFraction: 0.86), value: showSettings)
-            .overlay {
+            ZStack {
+                menuBackdrop
                 SnowfallView()
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
+
+                VStack(spacing: 10) {
+                    HStack(spacing: 10) {
+                        Image(systemName: "gamecontroller.fill")
+                            .foregroundColor(Theme.accent)
+                            .font(.system(size: 18, weight: .semibold))
+
+                        Text("MONTEX")
+                            .font(.system(size: 11, weight: .heavy, design: .monospaced))
+                            .tracking(3)
+
+                        Spacer()
+                        engineBadge
+                        settingsButton
+                    }
+                    .padding(.horizontal, 4)
+
+                    HStack(spacing: 18) {
+                        if !showSettings || geo.size.width >= 620 {
+                            mainContent
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        }
+
+                        if showSettings {
+                            settingsPanel
+                                .frame(width: geo.size.width >= 620 ? min(330, geo.size.width * 0.40) : max(0, geo.size.width - 36))
+                                .transition(.move(edge: .trailing).combined(with: .opacity))
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 8)
             }
+            .animation(.spring(response: 0.38, dampingFraction: 0.86), value: showSettings)
         }
     }
 
+    private var engineBadge: some View {
+        HStack(spacing: 6) {
+            Circle()
+                .fill(model.statusColor)
+                .frame(width: 7, height: 7)
+            Text(model.statusText)
+                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                .lineLimit(1)
+        }
+        .foregroundColor(.white.opacity(0.8))
+        .padding(.horizontal, 11)
+        .padding(.vertical, 8)
+        .background(.ultraThinMaterial)
+        .clipShape(Capsule())
+        .overlay(Capsule().stroke(Theme.border, lineWidth: 1))
+    }
+
     private var mainContent: some View {
-        VStack(spacing: 0) {
-            Spacer()
+        VStack(spacing: 8) {
+            Spacer(minLength: 0)
 
-            VStack(spacing: 18) {
-                VStack(spacing: 4) {
-                    Text("MONTEX")
-                        .font(.system(size: 12, weight: .bold, design: .monospaced))
-                        .foregroundColor(Theme.secondary)
+            Text("MONTEX ENGINE / iOS")
+                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                .tracking(2.5)
+                .foregroundColor(Theme.accent.opacity(0.9))
 
-                    Text("DOOM")
-                        .font(.system(size: 68, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+            Text("DOOM")
+                .font(.system(size: 66, weight: .black, design: .rounded))
+                .tracking(-3)
+                .foregroundColor(.white)
+                .shadow(color: Theme.accent.opacity(0.28), radius: 24)
+                .minimumScaleFactor(0.55)
+                .lineLimit(1)
 
-                    Text("DOOM ENGINE FOR iOS")
-                        .font(.system(size: 9, weight: .medium, design: .monospaced))
-                        .foregroundColor(Theme.secondary)
-                }
-
-                Button {
-                    model.play()
-                } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "play.fill")
-                            .font(.system(size: 15, weight: .bold))
-
-                        Text("PLAY")
-                            .font(.system(size: 14, weight: .bold))
-
-                        Spacer()
-
-                        Image(systemName: "arrow.right")
-                            .font(.system(size: 13, weight: .semibold))
-                    }
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 22)
-                    .frame(width: 230, height: 56)
-                    .background(
-                        LinearGradient(
-                            colors: [
-                                Color(red: 0.20, green: 0.53, blue: 1.0),
-                                Color(red: 0.08, green: 0.34, blue: 0.91)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(Color.white.opacity(0.2), lineWidth: 1)
-                    )
-                    .shadow(color: Theme.accent.opacity(0.3), radius: 18, y: 7)
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 12)
+            HStack(spacing: 7) {
+                Image(systemName: "square.stack.fill")
+                Text("Кампании: \(model.availableWADs.count)")
             }
+            .font(.system(size: 11, weight: .medium))
+            .foregroundColor(.white.opacity(0.64))
 
-            Spacer()
+            Button {
+                model.play()
+            } label: {
+                HStack(spacing: 13) {
+                    Image(systemName: "play.fill")
+                    Text("PLAY")
+                        .tracking(2)
+                    Spacer()
+                    Image(systemName: "arrow.right")
+                }
+                .font(.system(size: 15, weight: .bold))
+                .foregroundColor(.white)
+                .padding(.horizontal, 22)
+                .frame(width: 230, height: 54)
+                .background(
+                    LinearGradient(
+                        colors: [Color(red: 0.24, green: 0.57, blue: 1), Theme.accent],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 17, style: .continuous)
+                        .stroke(Color.white.opacity(0.23), lineWidth: 1)
+                )
+                .shadow(color: Theme.accent.opacity(0.35), radius: 18, y: 6)
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 5)
+
+            Spacer(minLength: 0)
 
             HStack {
-                Text("VERSION \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
+                Text("V\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
                 Spacer()
-                Text("MONTEX")
+                Text("BY MONTEX (REMAKE)")
             }
             .font(.system(size: 9, weight: .medium, design: .monospaced))
-            .foregroundColor(Color.white.opacity(0.28))
-            .padding(.horizontal, 26)
-            .padding(.bottom, 20)
+            .foregroundColor(Color.white.opacity(0.36))
+            .padding(.horizontal, 10)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -354,19 +403,19 @@ struct MainMenuView: View {
     // MARK: - WAD selection
 
     private var campaignSelection: some View {
-        VStack(spacing: 0) {
-            HStack {
+        VStack(spacing: 12) {
+            HStack(spacing: 12) {
                 Button {
                     model.cancelCampaignSelection()
                 } label: {
-                    HStack(spacing: 8) {
+                    HStack(spacing: 7) {
                         Image(systemName: "chevron.left")
                         Text("НАЗАД")
                     }
                     .font(.system(size: 11, weight: .bold))
-                    .foregroundColor(.white.opacity(0.7))
-                    .padding(.vertical, 12)
-                    .padding(.horizontal, 15)
+                    .foregroundColor(.white.opacity(0.85))
+                    .padding(.horizontal, 14)
+                    .frame(height: 40)
                     .background(.ultraThinMaterial)
                     .clipShape(Capsule())
                     .overlay(Capsule().stroke(Theme.border, lineWidth: 1))
@@ -375,112 +424,162 @@ struct MainMenuView: View {
 
                 Spacer()
 
-                Text("SELECT GAME")
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
-                    .foregroundColor(Theme.secondary)
-            }
-            .padding(.horizontal, 24)
-            .padding(.top, 20)
-
-            Spacer()
-
-            VStack(spacing: 8) {
-                Text("DOOM")
-                    .font(.system(size: 38, weight: .black, design: .rounded))
-                    .foregroundColor(.white)
-
-                Text("WAD-ФАЙЛ")
-                    .font(.system(size: 10, weight: .medium, design: .monospaced))
-                    .foregroundColor(Theme.secondary)
-            }
-            .padding(.bottom, 25)
-
-            if model.availableWADs.isEmpty {
-                VStack(spacing: 15) {
-                    Image(systemName: "doc.badge.plus")
-                        .font(.system(size: 34))
-                        .foregroundColor(.white.opacity(0.5))
-
-                    Text("WAD-файлы не найдены")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.white)
-
-                    Text("Импортируй совместимый WAD-файл, чтобы начать игру.")
-                        .font(.system(size: 11))
+                VStack(alignment: .trailing, spacing: 3) {
+                    Text("CAMPAIGN SELECT")
+                        .font(.system(size: 14, weight: .black, design: .monospaced))
+                        .tracking(1)
+                    Text("Доступно: \(model.availableWADs.count)")
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundColor(Theme.secondary)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: 260)
-
-                    importButton
-                        .padding(.top, 8)
                 }
-                .padding(25)
-                .frame(maxWidth: .infinity)
-                .background(.ultraThinMaterial)
-                .clipShape(RoundedRectangle(cornerRadius: 22))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 22)
-                        .stroke(Theme.border, lineWidth: 1)
-                )
-                .padding(.horizontal, 24)
-            } else {
-                ScrollView {
-                    VStack(spacing: 10) {
+
+                engineBadge
+            }
+            .padding(.horizontal, 20)
+
+            ScrollView {
+                VStack(spacing: 12) {
+                    if model.availableWADs.isEmpty {
+                        VStack(spacing: 8) {
+                            Image(systemName: "externaldrive.badge.exclamationmark")
+                                .font(.system(size: 30, weight: .light))
+                                .foregroundColor(Theme.accent)
+                            Text("WAD-файлы не найдены")
+                                .font(.system(size: 19, weight: .bold))
+                            Text("Восстанови бесплатные кампании или импортируй свой IWAD.")
+                                .font(.system(size: 12))
+                                .foregroundColor(.white.opacity(0.65))
+                                .multilineTextAlignment(.center)
+                        }
+                        .padding(22)
+                        .frame(maxWidth: .infinity)
+                        .background(.ultraThinMaterial)
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
+                        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Theme.border))
+                    }
+
+                    if model.isDownloadingWADs || model.wadDownloadError != nil {
+                        recoveryStatus
+                    }
+
+                    LazyVGrid(
+                        columns: [GridItem(.adaptive(minimum: 235), spacing: 12)],
+                        spacing: 12
+                    ) {
                         ForEach(model.availableWADs) { wad in
-                            Button {
-                                model.startWAD(wad)
-                            } label: {
-                                HStack(spacing: 14) {
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .fill(Color.white.opacity(0.08))
-                                        .frame(width: 44, height: 44)
-                                        .overlay {
-                                            Image(systemName: "gamecontroller.fill")
-                                                .font(.system(size: 18))
-                                                .foregroundColor(.white.opacity(0.8))
-                                        }
-
-                                    VStack(alignment: .leading, spacing: 5) {
-                                        Text(wad.title)
-                                            .font(.system(size: 14, weight: .semibold))
-                                            .foregroundColor(.white)
-
-                                        Text("\(wad.url.lastPathComponent) · \(wad.episodeMaps) карт")
-                                            .font(.system(size: 10, design: .monospaced))
-                                            .foregroundColor(Theme.secondary)
-                                            .lineLimit(1)
-                                    }
-
-                                    Spacer()
-
-                                    Image(systemName: "arrow.right")
-                                        .font(.system(size: 12, weight: .semibold))
-                                        .foregroundColor(Theme.secondary)
-                                }
-                                .padding(13)
-                                .background(.ultraThinMaterial)
-                                .clipShape(RoundedRectangle(cornerRadius: 16))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 16)
-                                        .stroke(Theme.border, lineWidth: 1)
-                                )
-                            }
-                            .buttonStyle(.plain)
+                            campaignCard(wad)
                         }
                     }
-                    .padding(.horizontal, 24)
                 }
-                .frame(maxWidth: 520)
+                .frame(maxWidth: 780)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 3)
+                .frame(maxWidth: .infinity)
             }
 
-            importButton
-                .padding(.top, 15)
-                .padding(.bottom, 20)
-
-            Spacer()
+            HStack(spacing: 10) {
+                importButton
+                if model.canRecoverWADs {
+                    recoverButton
+                }
+            }
+            .padding(.horizontal, 12)
         }
+        .padding(.vertical, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.background.ignoresSafeArea())
+        .background(menuBackdrop)
+    }
+
+    private func campaignCard(_ wad: WADInfo) -> some View {
+        let phaseColor = wad.campaign == .phase1 ? Theme.accent : Color.cyan
+
+        return Button {
+            model.startWAD(wad)
+        } label: {
+            HStack(spacing: 13) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 15)
+                        .fill(phaseColor.opacity(0.18))
+                    Text(wad.campaign == .phase1 ? "I" : "II")
+                        .font(.system(size: 28, weight: .black, design: .monospaced))
+                        .foregroundColor(phaseColor)
+                }
+                .frame(width: 53, height: 60)
+
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(wad.title)
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+
+                    Text("\(wad.episodeMaps) карт • \(wad.isFreedoom ? "FREEDOOM" : "IWAD")")
+                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                        .foregroundColor(.white.opacity(0.55))
+                        .lineLimit(1)
+
+                    Text(wad.campaign == .phase1 ? "EPISODE MAPS" : "DOOM II MAPS")
+                        .font(.system(size: 9, weight: .bold, design: .monospaced))
+                        .foregroundColor(phaseColor)
+                }
+
+                Spacer(minLength: 0)
+                Image(systemName: "play.circle.fill")
+                    .font(.system(size: 24))
+                    .foregroundColor(.white.opacity(0.85))
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity)
+            .background(
+                LinearGradient(
+                    colors: [phaseColor.opacity(0.13), Color.white.opacity(0.035)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 19))
+            .overlay(RoundedRectangle(cornerRadius: 19).stroke(phaseColor.opacity(0.30), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var recoveryStatus: some View {
+        HStack(spacing: 12) {
+            if model.isDownloadingWADs {
+                ProgressView()
+                    .tint(Theme.accent)
+            } else {
+                Image(systemName: "wifi.exclamationmark")
+                    .foregroundColor(.orange)
+            }
+
+            Text(model.wadDownloadStatus ?? model.wadDownloadError ?? "")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundColor(.white.opacity(0.85))
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(12)
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+
+    private var recoverButton: some View {
+        Button {
+            model.downloadMissingFreedoom()
+        } label: {
+            Label(
+                model.isDownloadingWADs ? "ЗАГРУЗКА…" : "СКАЧАТЬ FREEDOOM",
+                systemImage: "icloud.and.arrow.down"
+            )
+            .font(.system(size: 11, weight: .bold))
+            .foregroundColor(.white)
+            .padding(.horizontal, 15)
+            .frame(height: 45)
+            .background(Theme.accent.opacity(model.isDownloadingWADs ? 0.4 : 1))
+            .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(model.isDownloadingWADs)
     }
 
     private var importButton: some View {
