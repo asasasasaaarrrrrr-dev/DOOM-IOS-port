@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
+import SafariServices
 
 enum Theme {
     static let accent = Color(red: 0.12, green: 0.43, blue: 1.0)
@@ -15,6 +16,7 @@ struct MainMenuView: View {
 
     @State private var showImporter = false
     @State private var showSettings = false
+    @State private var showYouTube = false
 
     private var wadType: UTType {
         UTType(filenameExtension: "wad", conformingTo: .data) ?? .data
@@ -32,6 +34,10 @@ struct MainMenuView: View {
         }
         .background(Theme.background.ignoresSafeArea())
         .preferredColorScheme(.dark)
+        .fullScreenCover(isPresented: $showYouTube) {
+            YouTubeBrowserView(isPresented: $showYouTube)
+                .ignoresSafeArea()
+        }
         .fileImporter(
             isPresented: $showImporter,
             allowedContentTypes: [wadType],
@@ -95,9 +101,7 @@ struct MainMenuView: View {
 
                 VStack(spacing: 10) {
                     HStack(spacing: 10) {
-                        Image(systemName: "gamecontroller.fill")
-                            .foregroundColor(Theme.accent)
-                            .font(.system(size: 18, weight: .semibold))
+                        platformMenu
 
                         Text("MONTEX")
                             .font(.system(size: 11, weight: .heavy, design: .monospaced))
@@ -128,6 +132,42 @@ struct MainMenuView: View {
             }
             .animation(.spring(response: 0.38, dampingFraction: 0.86), value: showSettings)
         }
+    }
+
+    private var platformMenu: some View {
+        Menu {
+            Button {
+                model.play()
+            } label: {
+                Label("DOOM", systemImage: "gamecontroller.fill")
+            }
+
+            Button {
+                showYouTube = true
+            } label: {
+                Label("YouTube", systemImage: "play.rectangle.fill")
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "gamecontroller.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 9, weight: .bold))
+            }
+            .foregroundColor(Theme.accent)
+            .frame(width: 48, height: 44)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Theme.panel)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(Theme.border, lineWidth: 1)
+            )
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Platforms")
+        .accessibilityHint("Choose DOOM or YouTube")
     }
 
     private var engineBadge: some View {
@@ -729,5 +769,43 @@ private struct SnowfallView: View {
     private func randomValue(_ value: Double) -> Double {
         let raw = sin(value) * 43758.5453
         return raw - floor(raw)
+    }
+}
+
+// Opens the official YouTube website only after the user selects it.
+private struct YouTubeBrowserView: UIViewControllerRepresentable {
+    @Binding var isPresented: Bool
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(isPresented: $isPresented)
+    }
+
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        let controller = SFSafariViewController(
+            url: URL(string: "https://www.youtube.com/")!
+        )
+        controller.delegate = context.coordinator
+        controller.dismissButtonStyle = .close
+        controller.preferredBarTintColor = .black
+        controller.preferredControlTintColor = .white
+        controller.overrideUserInterfaceStyle = .dark
+        return controller
+    }
+
+    func updateUIViewController(
+        _ uiViewController: SFSafariViewController,
+        context: Context
+    ) {}
+
+    final class Coordinator: NSObject, SFSafariViewControllerDelegate {
+        @Binding var isPresented: Bool
+
+        init(isPresented: Binding<Bool>) {
+            _isPresented = isPresented
+        }
+
+        func safariViewControllerDidFinish(_ controller: SFSafariViewController) {
+            isPresented = false
+        }
     }
 }
