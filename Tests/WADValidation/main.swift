@@ -57,6 +57,11 @@ func run() throws {
     let shareware = try WADValidator.validate(write("shareware", fixture("IWAD", baseLumps + map("E1M1"))))
     expect(phase2.supports(base2) && !phase2.supports(base1), "Doom II compatibility")
     expect(phase1.supports(base1) && !phase1.supports(shareware), "Full Doom I required")
+    let resource = try PWADValidator.validate(write("sounds", fixture("PWAD", [("DSPISTOL", 32)])))
+    expect(resource.campaign == nil && resource.maps.isEmpty && resource.mapNumber == 0, "Resource mod starts at menu")
+    expect(resource.supports(base1) && resource.supports(base2) && !resource.supports(shareware), "Resource mod compatibility")
+    try rejects("orphaned-map-lumps", fixture("PWAD", [("THINGS", 10)]))
+    try rejects("empty-resource", fixture("PWAD", [("S_START", 0), ("S_END", 0)]))
 
     try rejects("IWAD-as-mod", fixture("IWAD", map("MAP01")))
     try rejects("missing-map-lump", fixture("PWAD", Array(map("MAP01").dropLast())))

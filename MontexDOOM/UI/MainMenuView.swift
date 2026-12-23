@@ -544,7 +544,7 @@ struct MainMenuView: View {
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
                     .foregroundColor(Theme.secondary)
             }
-            Text("Select a mod, then tap a compatible IWAD above. Classic DOOM maps only.")
+            Text("Select a mod, then tap a compatible IWAD above. Classic maps and resource mods.")
                 .font(.system(size: 11))
                 .foregroundColor(Theme.secondary)
 
@@ -575,7 +575,7 @@ struct MainMenuView: View {
                             Text(mod.title)
                                 .font(.system(size: 13, weight: .bold))
                                 .lineLimit(1)
-                            Text("\(mod.campaign == .phase1 ? "DOOM I" : "DOOM II") / \(mod.maps.count) maps / \(mod.firstMap)")
+                            Text("\(mod.campaignLabel) / \(mod.maps.count) maps / \(mod.firstMap)")
                                 .font(.system(size: 10, design: .monospaced))
                                 .foregroundColor(Theme.secondary)
                         }

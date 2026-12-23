@@ -28,6 +28,7 @@ static char g_modPath[1024];
 static char g_warpEpisode[4];
 static char g_warpMap[4];
 static int g_episode;
+static int g_mapNumber;
 static int  g_paused;
 static jmp_buf g_exitJump;
 
@@ -299,11 +300,14 @@ static void *EngineThread(void *arg)
     if (g_modPath[0] != '\0') {
         argv[argc++] = "-file";
         argv[argc++] = g_modPath;
-        argv[argc++] = "-warp";
-        if (g_episode > 0) {
-            argv[argc++] = g_warpEpisode;
+        // Resource-only PWADs start at the normal game menu.
+        if (g_mapNumber > 0) {
+            argv[argc++] = "-warp";
+            if (g_episode > 0) {
+                argv[argc++] = g_warpEpisode;
+            }
+            argv[argc++] = g_warpMap;
         }
-        argv[argc++] = g_warpMap;
     }
     argv[argc] = NULL;
 
@@ -339,7 +343,8 @@ int MX_Start(const char *iwadPath, const char *dataDir,
 
     if (!iwadPath || strlen(iwadPath) >= sizeof(g_iwad) ||
         (modPath && (strlen(modPath) >= sizeof(g_modPath) ||
-          episode < 0 || episode > 4 || mapNumber < 1 ||
+          episode < 0 || episode > 4 || mapNumber < 0 ||
+          (mapNumber == 0 && episode != 0) ||
           mapNumber > (episode == 0 ? 32 : 9)))) {
         snprintf(g_error, sizeof(g_error), "Invalid WAD path or map");
         return 0;
@@ -351,6 +356,7 @@ int MX_Start(const char *iwadPath, const char *dataDir,
     snprintf(g_iwad, sizeof(g_iwad), "%s", iwadPath);
     snprintf(g_modPath, sizeof(g_modPath), "%s", modPath ? modPath : "");
     g_episode = episode;
+    g_mapNumber = mapNumber;
     snprintf(g_warpEpisode, sizeof(g_warpEpisode), "%d", episode);
     snprintf(g_warpMap, sizeof(g_warpMap), "%d", mapNumber);
 

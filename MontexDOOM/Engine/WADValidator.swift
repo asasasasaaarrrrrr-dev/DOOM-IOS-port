@@ -63,6 +63,7 @@ enum WADError: LocalizedError {
     case noSupportedMaps
     case incompleteMap(String)
     case unsupportedFormat
+    case incompatibleMod(String)
 
     var errorDescription: String? {
         switch self {
@@ -104,6 +105,9 @@ enum WADError: LocalizedError {
 
             Карта \(name) повреждена или не содержит необходимые игровые данные.
             """
+
+        case .incompatibleMod(let reason):
+            return "PWAD: \(reason)"
 
         case .unsupportedFormat:
             return """
@@ -335,20 +339,31 @@ private extension Data {
 // Classic map add-ons. PWADs must never be treated as standalone IWADs.
 struct PWADInfo: Identifiable, Equatable {
     let url: URL
-    let campaign: WADCampaign
+    // A resource-only PWAD has no map markers; let the player choose either full IWAD.
+    let campaign: WADCampaign?
     let maps: [String]
     let byteSize: Int
     var id: String { url.standardizedFileURL.path }
     var title: String { url.deletingPathExtension().lastPathComponent }
-    var firstMap: String { maps[0] }
+    var firstMap: String { maps.first ?? "MAIN MENU" }
+    var campaignLabel: String {
+        switch campaign {
+        case .phase1?: return "DOOM I"
+        case .phase2?: return "DOOM II"
+        case nil: return "RESOURCE MOD"
+        }
+    }
     var episode: Int {
         campaign == .phase1 ? Int(String(firstMap.dropFirst().prefix(1))) ?? 1 : 0
     }
     var mapNumber: Int {
-        Int(String(campaign == .phase1 ? firstMap.suffix(1) : firstMap.suffix(2))) ?? 1
+        guard let first = maps.first else { return 0 }
+        return Int(String(campaign == .phase1 ? first.suffix(1) : first.suffix(2))) ?? 0
     }
     func supports(_ wad: WADInfo) -> Bool {
-        guard wad.supportsMods, wad.campaign == campaign else { return false }
+        guard wad.supportsMods else { return false }
+        guard let campaign else { return true }
+        guard wad.campaign == campaign else { return false }
         if campaign == .phase2 { return true }
         return maps.allSatisfy {
             (Int(String($0.dropFirst().prefix(1))) ?? 99) <= wad.maxEpisode
@@ -375,9 +390,13 @@ enum PWADValidator {
     static func validate(_ url: URL) throws -> PWADInfo {
         let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
         let size = (attributes[.size] as? NSNumber)?.intValue ?? 0
-        guard size >= 12, size <= 128 * 1024 * 1024,
-              (attributes[.type] as? FileAttributeType) == .typeRegular else {
-            throw WADError.unsupportedFormat
+        guard size >= 12 else { throw WADError.corrupted }
+        guard size <= 128 * 1024 * 1024 else {
+            throw WADError.incompatibleMod("File exceeds the 128 MB size limit.")
+        }
+        // Some iOS Files providers omit the type attribute for regular files.
+        if let fileType = attributes[.type] as? FileAttributeType, fileType != .typeRegular {
+            throw WADError.incompatibleMod("Select a regular .wad file.")
         }
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
@@ -405,8 +424,12 @@ enum PWADValidator {
             names.append(String(decoding: raw.prefix { $0 != 0 }, as: UTF8.self).uppercased())
             sizes.append(length)
         }
+        // Explain unsupported formats instead of showing the generic WAD error.
         let unsupported: Set<String> = ["BEHAVIOR", "TEXTMAP", "ENDMAP", "ZSCRIPT", "DECORATE", "DEHACKED"]
-        guard unsupported.isDisjoint(with: names) else { throw WADError.unsupportedFormat }
+        let incompatible = unsupported.intersection(names).sorted()
+        if !incompatible.isEmpty {
+            throw WADError.incompatibleMod("Unsupported engine features: " + incompatible.joined(separator: ", ") + ". Use a classic Doom-format mod.")
+        }
         var campaign: WADCampaign?
         var maps = Set<String>()
         for (index, name) in names.enumerated() {
@@ -423,7 +446,9 @@ enum PWADValidator {
                 guard (1...32).contains(map) else { throw WADError.unsupportedFormat }
                 kind = .phase2
             } else { continue }
-            guard campaign == nil || campaign == kind else { throw WADError.unsupportedFormat }
+            guard campaign == nil || campaign == kind else {
+                throw WADError.incompatibleMod("Mixed Doom I and Doom II maps in a single PWAD.")
+            }
             campaign = kind
             guard index + order.count < names.count else { throw WADError.incompleteMap(name) }
             for (relative, lump) in order.enumerated() {
@@ -441,7 +466,14 @@ enum PWADValidator {
             }
             guard maps.insert(name).inserted else { throw WADError.unsupportedFormat }
         }
-        guard let campaign, !maps.isEmpty else { throw WADError.noSupportedMaps }
+        // Texture, sound and graphics patches often contain no level markers.
+        // Do not mistake them for malformed map PWADs.
+        if maps.isEmpty {
+            let mapLumps = Set(order)
+            guard mapLumps.isDisjoint(with: names), sizes.contains(where: { $0 > 0 }) else {
+                throw WADError.incompatibleMod("Missing map marker or empty PWAD.")
+            }
+        }
         return PWADInfo(url: url, campaign: campaign, maps: maps.sorted(), byteSize: size)
     }
 }

@@ -111,17 +111,20 @@ final class EngineModel: ObservableObject {
     }
 
     private func importMod(_ source: URL) throws {
-        let original = try PWADValidator.validate(source)
         let manager = FileManager.default
+        // Validate the actual local copy; a Files provider may not expose normal
+        // filesystem attributes on the security-scoped source URL.
+        if let sourceSize = try? source.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+           sourceSize > 128 * 1024 * 1024 {
+            throw WADError.incompatibleMod("File exceeds the 128 MB size limit.")
+        }
         let directory = modsURL.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try manager.createDirectory(at: directory, withIntermediateDirectories: true)
         let destination = directory.appendingPathComponent(source.lastPathComponent)
         do {
             try manager.copyItem(at: source, to: destination)
             let copied = try PWADValidator.validate(destination)
-            guard copied.campaign == original.campaign, copied.maps == original.maps else {
-                throw WADError.corrupted
-            }
+
             locateMods()
             selectedModID = copied.id
             append("PWAD imported: \(copied.title), \(copied.maps.joined(separator: ", "))")
