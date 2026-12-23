@@ -147,7 +147,12 @@
     return MX_MenuActive() != 0;
 }
 
-- (BOOL)startWithWADPath:(NSString *)path error:(NSError **)error
+- (BOOL)startWithWADPath:(NSString *)path
+                modPath:(NSString *)modPath
+                episode:(NSInteger)episode
+              mapNumber:(NSInteger)mapNumber
+               dataPath:(NSString *)dataPath
+                  error:(NSError **)error
 {
     if (self.hasStarted) {
         if (error) {
@@ -162,12 +167,6 @@
         return NO;
     }
 
-    NSString *dataDir =
-        NSSearchPathForDirectoriesInDomains(
-            NSDocumentDirectory,
-            NSUserDomainMask,
-            YES
-        ).firstObject;
 
     NSError *audioError = nil;
 
@@ -179,7 +178,10 @@
 
     if (!MX_Start(
         path.fileSystemRepresentation,
-        dataDir.fileSystemRepresentation
+        dataPath.fileSystemRepresentation,
+        modPath ? modPath.fileSystemRepresentation : NULL,
+        (int)episode,
+        (int)mapNumber
     )) {
         if (error) {
             *error = [NSError errorWithDomain:@"MontexDOOM"

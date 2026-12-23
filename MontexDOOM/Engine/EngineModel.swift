@@ -15,6 +15,12 @@ struct LogLine: Identifiable, Equatable {
 final class EngineModel: ObservableObject {
 
     @Published private(set) var availableWADs: [WADInfo] = []
+    @Published private(set) var availableMods: [PWADInfo] = []
+    @Published var selectedModID: String?
+
+    var selectedMod: PWADInfo? {
+        availableMods.first { $0.id == selectedModID }
+    }
 
     @Published private(set) var state: MXState = .idle
     @Published private(set) var logs: [LogLine] = []
@@ -77,6 +83,56 @@ final class EngineModel: ObservableObject {
         )[0]
     }
 
+    private var modsURL: URL {
+        documentsURL.appendingPathComponent("Mods", isDirectory: true)
+    }
+
+    private func locateMods() {
+        let manager = FileManager.default
+        let directories = (try? manager.contentsOfDirectory(
+            at: modsURL, includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles]
+        )) ?? []
+        var found: [PWADInfo] = []
+        for directory in directories {
+            guard UUID(uuidString: directory.lastPathComponent) != nil,
+                  (try? directory.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true else { continue }
+            let candidates = (try? manager.contentsOfDirectory(
+                at: directory, includingPropertiesForKeys: [.isRegularFileKey],
+                options: [.skipsHiddenFiles]
+            )) ?? []
+            for file in candidates where file.pathExtension.lowercased() == "wad" {
+                do { found.append(try PWADValidator.validate(file)) }
+                catch { append("PWAD rejected: \(file.lastPathComponent): \(error.localizedDescription)", isError: true) }
+            }
+        }
+        availableMods = found.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+        if selectedMod == nil { selectedModID = nil }
+    }
+
+    private func importMod(_ source: URL) throws {
+        let original = try PWADValidator.validate(source)
+        let manager = FileManager.default
+        let directory = modsURL.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+        let destination = directory.appendingPathComponent(source.lastPathComponent)
+        do {
+            try manager.copyItem(at: source, to: destination)
+            let copied = try PWADValidator.validate(destination)
+            guard copied.campaign == original.campaign, copied.maps == original.maps else {
+                throw WADError.corrupted
+            }
+            locateMods()
+            selectedModID = copied.id
+            append("PWAD imported: \(copied.title), \(copied.maps.joined(separator: ", "))")
+            alertMessage = "PWAD imported. Select a compatible IWAD to play."
+        } catch {
+            // Only remove the new, unique directory created by this import.
+            try? manager.removeItem(at: directory)
+            throw error
+        }
+    }
+
     // MARK: - Compatibility
 
     var hasAnyWAD: Bool {
@@ -125,6 +181,7 @@ final class EngineModel: ObservableObject {
         )
 
         locateWADs()
+        locateMods()
 
         pollTimer = Timer.scheduledTimer(
             withTimeInterval: 0.15,
@@ -228,6 +285,7 @@ final class EngineModel: ObservableObject {
         }
 
         locateWADs()
+        locateMods()
 
         // Always open the library, including the empty state with import/recovery.
         showCampaignSelection = true
@@ -268,7 +326,27 @@ final class EngineModel: ObservableObject {
         }
 
         do {
-            try bridge.start(withWADPath: wad.url.path)
+            let mod = try selectedMod.map { try PWADValidator.validate($0.url) }
+            if let mod, !mod.supports(wad) {
+                alertMessage = "Choose a compatible full DOOM or DOOM II IWAD for this mod."
+                return
+            }
+
+            var dataPath = documentsURL
+            if let mod {
+                // Mod saves/config must not overwrite normal game saves.
+                let folder = "Run-" + wad.campaign.rawValue + "-" + wad.url.lastPathComponent
+                dataPath = mod.url.deletingLastPathComponent().appendingPathComponent(folder, isDirectory: true)
+                try FileManager.default.createDirectory(at: dataPath, withIntermediateDirectories: true)
+            }
+            try bridge.start(withWADPath: wad.url.path,
+                             modPath: mod?.url.path,
+                             episode: mod?.episode ?? 0,
+                             mapNumber: mod?.mapNumber ?? 0,
+                             dataPath: dataPath.path)
+            if let mod {
+                append("PWAD: \(mod.title) / \(mod.firstMap)")
+            }
 
             selectedCampaign = wad.campaign
             showCampaignSelection = false
@@ -412,6 +490,11 @@ final class EngineModel: ObservableObject {
             do {
                 guard source.pathExtension.lowercased() == "wad" else {
                     throw WADError.unsupportedFormat
+                }
+
+                if try PWADValidator.magic(source) == "PWAD" {
+                    try importMod(source)
+                    return
                 }
 
                 let validatedInfo = try WADValidator.validate(source)

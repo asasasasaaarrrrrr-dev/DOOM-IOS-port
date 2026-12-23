@@ -25,8 +25,10 @@ enum {
 };
 
 // Starts the engine on its own thread (8 MB stack). Can be called once per process.
-// iwadPath: full path to the IWAD; dataDir: writable dir for config and saves.
-int  MX_Start(const char *iwadPath, const char *dataDir);
+// iwadPath and modPath are absolute paths; modPath is NULL for the base game.
+// dataDir is writable and separate for each mod; episode=0 means Doom II.
+int  MX_Start(const char *iwadPath, const char *dataDir,
+              const char *modPath, int episode, int mapNumber);
 MXEngineState MX_GetState(void);
 const char *MX_LastError(void);
 

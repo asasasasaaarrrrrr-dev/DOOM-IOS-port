@@ -44,6 +44,11 @@ jobs:
           test -f "MontexDOOM.xcodeproj/project.pbxproj"
           test -d "MontexDOOM"
 
+      - name: Test IWAD and PWAD validation
+        run: |
+          swiftc MontexDOOM/Engine/WADValidator.swift Tests/WADValidation/main.swift -o "$RUNNER_TEMP/wad-validation"
+          "$RUNNER_TEMP/wad-validation"
+
       - name: Validate Freedoom WAD
         run: |
           WAD="MontexDOOM/Resources/freedoom1.wad"

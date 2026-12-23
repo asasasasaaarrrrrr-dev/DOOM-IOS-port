@@ -508,8 +508,11 @@ struct MainMenuView: View {
                     ) {
                         ForEach(model.availableWADs) { wad in
                             campaignCard(wad)
+                                .disabled(model.selectedMod.map { !$0.supports(wad) } ?? false)
+                                .opacity((model.selectedMod.map { !$0.supports(wad) } ?? false) ? 0.4 : 1)
                         }
                     }
+                    modLibrary
                 }
                 .frame(maxWidth: 780)
                 .padding(.horizontal, 20)
@@ -528,6 +531,81 @@ struct MainMenuView: View {
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(menuBackdrop)
+    }
+
+    private var modLibrary: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Label("MODS / PWAD", systemImage: "square.stack.3d.up")
+                    .font(.system(size: 12, weight: .black, design: .monospaced))
+                    .foregroundColor(Theme.accent)
+                Spacer()
+                Text("\(model.availableMods.count)")
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .foregroundColor(Theme.secondary)
+            }
+            Text("Select a mod, then tap a compatible IWAD above. Classic DOOM maps only.")
+                .font(.system(size: 11))
+                .foregroundColor(Theme.secondary)
+
+            Button {
+                model.selectedModID = nil
+            } label: {
+                HStack {
+                    Image(systemName: model.selectedModID == nil ? "checkmark.circle.fill" : "circle")
+                        .foregroundColor(Theme.accent)
+                    Text("Original game (no mods)")
+                        .font(.system(size: 13, weight: .medium))
+                    Spacer()
+                }
+                .foregroundColor(.white)
+                .padding(10)
+                .background(Theme.panel)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+            }
+            .buttonStyle(.plain)
+            ForEach(model.availableMods) { mod in
+                Button {
+                    model.selectedModID = mod.id
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: model.selectedModID == mod.id ? "checkmark.circle.fill" : "circle")
+                            .foregroundColor(Theme.accent)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(mod.title)
+                                .font(.system(size: 13, weight: .bold))
+                                .lineLimit(1)
+                            Text("\(mod.campaign == .phase1 ? "DOOM I" : "DOOM II") / \(mod.maps.count) maps / \(mod.firstMap)")
+                                .font(.system(size: 10, design: .monospaced))
+                                .foregroundColor(Theme.secondary)
+                        }
+                        Spacer()
+                    }
+                    .foregroundColor(.white)
+                    .padding(10)
+                    .background(Theme.panel)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10)
+                        .stroke(model.selectedModID == mod.id ? Theme.accent : Theme.border, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+            }
+            if model.availableMods.isEmpty {
+                Text("No mods yet. Import a classic .wad file using the button below.")
+                    .font(.system(size: 11))
+                    .foregroundColor(Theme.secondary)
+            } else if let mod = model.selectedMod,
+                      !model.availableWADs.contains(where: { mod.supports($0) }) {
+                Text("No compatible full IWAD found for this mod.")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundColor(.orange)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.panel)
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Theme.border, lineWidth: 1))
     }
 
     private func campaignCard(_ wad: WADInfo) -> some View {

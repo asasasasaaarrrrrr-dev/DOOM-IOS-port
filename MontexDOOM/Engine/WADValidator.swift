@@ -36,6 +36,9 @@ struct WADInfo: Identifiable, Equatable {
     let episodeMaps: Int
     let isFreedoom: Bool
     let campaign: WADCampaign
+    let maxEpisode: Int
+
+    var supportsMods: Bool { campaign == .phase2 || maxEpisode >= 3 }
 
     var id: String {
         url.standardizedFileURL.path
@@ -268,7 +271,8 @@ enum WADValidator {
             lumpCount: count,
             episodeMaps: mapCount,
             isFreedoom: nameSet.contains("FREEDOOM"),
-            campaign: campaign
+            campaign: campaign,
+            maxEpisode: episodeMaps.compactMap { Int(String($0.dropFirst().prefix(1))) }.max() ?? 0
         )
     }
 
@@ -325,5 +329,119 @@ private extension Data {
             | (UInt32(self[startIndex + offset + 1]) << 8)
             | (UInt32(self[startIndex + offset + 2]) << 16)
             | (UInt32(self[startIndex + offset + 3]) << 24)
+    }
+}
+
+// Classic map add-ons. PWADs must never be treated as standalone IWADs.
+struct PWADInfo: Identifiable, Equatable {
+    let url: URL
+    let campaign: WADCampaign
+    let maps: [String]
+    let byteSize: Int
+    var id: String { url.standardizedFileURL.path }
+    var title: String { url.deletingPathExtension().lastPathComponent }
+    var firstMap: String { maps[0] }
+    var episode: Int {
+        campaign == .phase1 ? Int(String(firstMap.dropFirst().prefix(1))) ?? 1 : 0
+    }
+    var mapNumber: Int {
+        Int(String(campaign == .phase1 ? firstMap.suffix(1) : firstMap.suffix(2))) ?? 1
+    }
+    func supports(_ wad: WADInfo) -> Bool {
+        guard wad.supportsMods, wad.campaign == campaign else { return false }
+        if campaign == .phase2 { return true }
+        return maps.allSatisfy {
+            (Int(String($0.dropFirst().prefix(1))) ?? 99) <= wad.maxEpisode
+        }
+    }
+}
+
+enum PWADValidator {
+    private static let order = [
+        "THINGS", "LINEDEFS", "SIDEDEFS", "VERTEXES", "SEGS",
+        "SSECTORS", "NODES", "SECTORS", "REJECT", "BLOCKMAP"
+    ]
+    private static let widths = [10, 14, 30, 4, 12, 4, 28, 26, 1, 2]
+
+    static func magic(_ url: URL) throws -> String {
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        guard let header = try handle.read(upToCount: 4), header.count == 4 else {
+            throw WADError.corrupted
+        }
+        return String(decoding: header, as: UTF8.self)
+    }
+
+    static func validate(_ url: URL) throws -> PWADInfo {
+        let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+        let size = (attributes[.size] as? NSNumber)?.intValue ?? 0
+        guard size >= 12, size <= 128 * 1024 * 1024,
+              (attributes[.type] as? FileAttributeType) == .typeRegular else {
+            throw WADError.unsupportedFormat
+        }
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        guard let header = try handle.read(upToCount: 12), header.count == 12,
+              String(decoding: header.prefix(4), as: UTF8.self) == "PWAD" else {
+            throw WADError.unsupportedFormat
+        }
+        let count = Int(header.readUInt32(at: 4))
+        let offset = Int(header.readUInt32(at: 8))
+        guard count > 0, count <= 250_000, offset >= 12, offset <= size,
+              count <= (size - offset) / 16 else { throw WADError.corrupted }
+        try handle.seek(toOffset: UInt64(offset))
+        guard let directory = try handle.read(upToCount: count * 16),
+              directory.count == count * 16 else { throw WADError.corrupted }
+        var names: [String] = []
+        var sizes: [Int] = []
+        names.reserveCapacity(count)
+        sizes.reserveCapacity(count)
+        for index in 0..<count {
+            let start = index * 16
+            let position = Int(directory.readUInt32(at: start))
+            let length = Int(directory.readUInt32(at: start + 4))
+            guard position <= size, length <= size - position else { throw WADError.corrupted }
+            let raw = directory[(start + 8)..<(start + 16)]
+            names.append(String(decoding: raw.prefix { $0 != 0 }, as: UTF8.self).uppercased())
+            sizes.append(length)
+        }
+        let unsupported: Set<String> = ["BEHAVIOR", "TEXTMAP", "ENDMAP", "ZSCRIPT", "DECORATE", "DEHACKED"]
+        guard unsupported.isDisjoint(with: names) else { throw WADError.unsupportedFormat }
+        var campaign: WADCampaign?
+        var maps = Set<String>()
+        for (index, name) in names.enumerated() {
+            let chars = Array(name)
+            let kind: WADCampaign
+            if chars.count == 4, chars[0] == "E", chars[2] == "M",
+               let episode = Int(String(chars[1])), let map = Int(String(chars[3])) {
+                guard (1...4).contains(episode), (1...9).contains(map) else {
+                    throw WADError.unsupportedFormat
+                }
+                kind = .phase1
+            } else if name.count == 5, name.hasPrefix("MAP"),
+                      let map = Int(name.suffix(2)) {
+                guard (1...32).contains(map) else { throw WADError.unsupportedFormat }
+                kind = .phase2
+            } else { continue }
+            guard campaign == nil || campaign == kind else { throw WADError.unsupportedFormat }
+            campaign = kind
+            guard index + order.count < names.count else { throw WADError.incompleteMap(name) }
+            for (relative, lump) in order.enumerated() {
+                let entry = index + 1 + relative
+                guard names[entry] == lump,
+                      sizes[entry] % widths[relative] == 0 else {
+                    throw WADError.incompleteMap(name)
+                }
+                if relative < 6 || relative == 7 {
+                    guard sizes[entry] > 0 else { throw WADError.incompleteMap(name) }
+                }
+                if lump == "BLOCKMAP" && sizes[entry] < 8 {
+                    throw WADError.incompleteMap(name)
+                }
+            }
+            guard maps.insert(name).inserted else { throw WADError.unsupportedFormat }
+        }
+        guard let campaign, !maps.isEmpty else { throw WADError.noSupportedMaps }
+        return PWADInfo(url: url, campaign: campaign, maps: maps.sorted(), byteSize: size)
     }
 }

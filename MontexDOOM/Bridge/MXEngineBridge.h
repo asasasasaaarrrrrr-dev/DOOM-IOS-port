@@ -35,7 +35,12 @@ typedef NS_ENUM(uint8_t, MXKey) {
 @property (nonatomic, readonly) BOOL menuActive;
 @property (nonatomic, readonly) BOOL hasStarted;
 
-- (BOOL)startWithWADPath:(NSString *)path error:(NSError **)error;
+- (BOOL)startWithWADPath:(NSString *)path
+                modPath:(nullable NSString *)modPath
+                episode:(NSInteger)episode
+              mapNumber:(NSInteger)mapNumber
+               dataPath:(NSString *)dataPath
+                  error:(NSError **)error;
 - (void)pause;
 - (void)resume;
 

@@ -24,6 +24,10 @@ static pthread_cond_t  g_pauseCond = PTHREAD_COND_INITIALIZER;
 static volatile MXEngineState g_state = MX_STATE_IDLE;
 static char g_error[512];
 static char g_iwad[1024];
+static char g_modPath[1024];
+static char g_warpEpisode[4];
+static char g_warpMap[4];
+static int g_episode;
 static int  g_paused;
 static jmp_buf g_exitJump;
 
@@ -286,12 +290,22 @@ static void *EngineThread(void *arg)
 {
     (void)arg;
 
-    static char *argv[] = {
-        "montexdoom",
-        "-iwad",
-        g_iwad,
-        NULL
-    };
+    // Keep the storage alive for the lifetime of the engine and its globals.
+    static char *argv[9];
+    int argc = 0;
+    argv[argc++] = "montexdoom";
+    argv[argc++] = "-iwad";
+    argv[argc++] = g_iwad;
+    if (g_modPath[0] != '\0') {
+        argv[argc++] = "-file";
+        argv[argc++] = g_modPath;
+        argv[argc++] = "-warp";
+        if (g_episode > 0) {
+            argv[argc++] = g_warpEpisode;
+        }
+        argv[argc++] = g_warpMap;
+    }
+    argv[argc] = NULL;
 
     if (setjmp(g_exitJump) == 0)
     {
@@ -300,7 +314,7 @@ static void *EngineThread(void *arg)
             g_iwad
         );
 
-        doomgeneric_Create(3, argv);
+        doomgeneric_Create(argc, argv);
 
         g_state = MX_STATE_RUNNING;
 
@@ -316,17 +330,29 @@ static void *EngineThread(void *arg)
     return NULL;
 }
 
-int MX_Start(const char *iwadPath, const char *dataDir)
+int MX_Start(const char *iwadPath, const char *dataDir,
+             const char *modPath, int episode, int mapNumber)
 {
     if (g_state != MX_STATE_IDLE) {
         return 0;
     }
 
-    snprintf(g_iwad, sizeof(g_iwad), "%s", iwadPath);
-
-    if (dataDir && chdir(dataDir) != 0) {
-        fprintf(stderr, "Montex: chdir(%s) failed\n", dataDir);
+    if (!iwadPath || strlen(iwadPath) >= sizeof(g_iwad) ||
+        (modPath && (strlen(modPath) >= sizeof(g_modPath) ||
+          episode < 0 || episode > 4 || mapNumber < 1 ||
+          mapNumber > (episode == 0 ? 32 : 9)))) {
+        snprintf(g_error, sizeof(g_error), "Invalid WAD path or map");
+        return 0;
     }
+    if (!dataDir || chdir(dataDir) != 0) {
+        snprintf(g_error, sizeof(g_error), "Cannot open game data directory");
+        return 0;
+    }
+    snprintf(g_iwad, sizeof(g_iwad), "%s", iwadPath);
+    snprintf(g_modPath, sizeof(g_modPath), "%s", modPath ? modPath : "");
+    g_episode = episode;
+    snprintf(g_warpEpisode, sizeof(g_warpEpisode), "%d", episode);
+    snprintf(g_warpMap, sizeof(g_warpMap), "%d", mapNumber);
 
     g_state = MX_STATE_STARTING;
 
